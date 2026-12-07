@@ -11,6 +11,8 @@ app.use(express.json({ limit: '2mb' }));
 
 app.get('/', (req, res) => res.send('Blood Donor API is running. Try /api/health'));
 app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date() }));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/donors', require('./routes/donors'));
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 app.use((err, req, res, next) => {
