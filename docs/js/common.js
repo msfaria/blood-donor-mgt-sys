@@ -1,0 +1,163 @@
+// Shared helpers used by every page
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const DISTRICTS = [
+  'Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 'Brahmanbaria', 'Chandpur', 'Chapai Nawabganj',
+  'Chattogram', 'Chuadanga', "Cox's Bazar", 'Cumilla', 'Dhaka', 'Dinajpur', 'Faridpur', 'Feni', 'Gaibandha', 'Gazipur',
+  'Gopalganj', 'Habiganj', 'Jamalpur', 'Jashore', 'Jhalokathi', 'Jhenaidah', 'Joypurhat', 'Khagrachhari', 'Khulna',
+  'Kishoreganj', 'Kurigram', 'Kushtia', 'Lakshmipur', 'Lalmonirhat', 'Madaripur', 'Magura', 'Manikganj', 'Meherpur',
+  'Moulvibazar', 'Munshiganj', 'Mymensingh', 'Naogaon', 'Narail', 'Narayanganj', 'Narsingdi', 'Natore', 'Netrokona',
+  'Nilphamari', 'Noakhali', 'Pabna', 'Panchagarh', 'Patuakhali', 'Pirojpur', 'Rajbari', 'Rajshahi', 'Rangamati',
+  'Rangpur', 'Satkhira', 'Shariatpur', 'Sherpur', 'Sirajganj', 'Sunamganj', 'Sylhet', 'Tangail', 'Thakurgaon',
+];
+
+// ---------- Session ----------
+const session = {
+  get token() { return localStorage.getItem('token'); },
+  get user() { return JSON.parse(localStorage.getItem('user') || 'null'); },
+  save(token, user) {
+    if (token) localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(user));
+  },
+  clear() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+  },
+};
+
+function logout() {
+  session.clear();
+  location.href = 'index.html';
+}
+
+// ---------- API ----------
+async function api(path, { method = 'GET', body } = {}) {
+  // Free Render servers sleep when idle; tell the user if the first call is slow
+  const slowTimer = setTimeout(() => showWakeBanner(true), 4000);
+  try {
+    const res = await fetch(API_BASE_URL + path, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(session.token && { Authorization: 'Bearer ' + session.token }),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && session.token) {
+      session.clear();
+      location.href = 'index.html';
+    }
+    if (!res.ok) throw new Error(data.message || 'Request failed');
+    return data;
+  } catch (err) {
+    if (err instanceof TypeError) throw new Error('Cannot reach the server. Please try again in a moment.');
+    throw err;
+  } finally {
+    clearTimeout(slowTimer);
+    showWakeBanner(false);
+  }
+}
+
+function showWakeBanner(show) {
+  let el = document.getElementById('wake-banner');
+  if (show && !el) {
+    el = document.createElement('div');
+    el.id = 'wake-banner';
+    el.className = 'wake-banner';
+    el.textContent = 'Waking up the server (free hosting) - this can take up to a minute...';
+    document.body.appendChild(el);
+  } else if (!show && el) {
+    el.remove();
+  }
+}
+
+// ---------- Page setup ----------
+function requireLogin({ admin = false } = {}) {
+  const user = session.user;
+  if (!session.token || !user) {
+    location.href = 'index.html';
+    throw new Error('Not logged in'); // stop the page script
+  }
+  if (admin && user.role !== 'admin') {
+    location.href = 'search.html';
+    throw new Error('Admins only');
+  }
+  renderNav(user);
+  return user;
+}
+
+function renderNav(user) {
+  const links = [['search.html', 'Find Donors']];
+  const page = location.pathname.split('/').pop() || 'index.html';
+
+  document.getElementById('nav').innerHTML = `
+    <div class="nav-inner">
+      <a class="brand" href="search.html"><span class="drop"></span>Blood Donor</a>
+      <nav class="nav-links">
+        ${links.map(([href, label]) => `<a href="${href}" class="${page === href ? 'active' : ''}">${label}</a>`).join('')}
+      </nav>
+      <div class="nav-user">
+        <span>${esc(user.name)}${user.role === 'admin' ? ' (admin)' : ''}</span>
+        <button class="btn btn-sm" onclick="logout()">Log out</button>
+      </div>
+    </div>`;
+}
+
+// ---------- Small UI helpers ----------
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function fmtDate(value) {
+  if (!value) return '-';
+  return new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+// yyyy-mm-dd for <input type="date">
+function isoDate(value) {
+  return value ? new Date(value).toISOString().slice(0, 10) : '';
+}
+
+function fillSelect(select, options, placeholder) {
+  select.innerHTML =
+    (placeholder !== undefined ? `<option value="">${esc(placeholder)}</option>` : '') +
+    options.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+}
+
+function bloodBadge(group) {
+  return `<span class="badge bg-badge">${esc(group)}</span>`;
+}
+
+// Donor availability badge (status comes from the API)
+function donorBadge(status) {
+  let text = status.label;
+  if (status.code === 'resting') text += ` until ${fmtDate(status.eligibleFrom)}`;
+  return `<span class="badge st-${status.code}">${esc(text)}</span>`;
+}
+
+function requestBadge(status) {
+  return `<span class="badge st-${status}">${esc(status)}</span>`;
+}
+
+function showMsg(el, text, type = 'error') {
+  el.className = `msg msg-${type}`;
+  el.textContent = text;
+  el.classList.remove('hidden');
+}
+
+function hideMsg(el) {
+  el.classList.add('hidden');
+}
+
+function toast(text, isError = false) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (isError ? ' error' : '');
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// Read a <form> into a plain object
+function formData(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}

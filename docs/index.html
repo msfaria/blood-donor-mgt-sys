@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - Blood Donor Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-title">
+      <div class="brand"><span class="drop"></span>Blood Donor Management System</div>
+      <p class="muted small">Find blood donors by blood group and location.</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="login">Log in</button>
+        <button class="tab" data-tab="register">Register</button>
+      </div>
+      <div id="msg" class="hidden"></div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="identifier">Phone number or email</label>
+          <input id="identifier" name="identifier" required placeholder="01XXXXXXXXX or you@example.com" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" required />
+        </div>
+        <button class="btn btn-primary" style="width:100%">Log in</button>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" required />
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" required placeholder="01XXXXXXXXX" />
+        </div>
+        <div class="field">
+          <label for="email">Email <span class="muted">(optional)</span></label>
+          <input id="email" name="email" type="email" />
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" name="password" type="password" minlength="4" required />
+        </div>
+        <button class="btn btn-primary" style="width:100%">Create account</button>
+      </form>
+    </div>
+    <p class="muted small" style="text-align:center">Donors added from the registration form log in with their phone number and the default password shared by the admin.</p>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
