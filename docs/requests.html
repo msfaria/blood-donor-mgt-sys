@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Requests - Blood Donor Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header id="nav" class="nav"></header>
+
+  <main class="container">
+    <h1>Blood Requests</h1>
+    <div class="card" style="margin-top:16px">
+      <div class="tabs">
+        <button class="tab active" data-tab="received">Received (as donor)</button>
+        <button class="tab" data-tab="sent">Sent by me</button>
+      </div>
+
+      <div id="tab-received">
+        <p class="muted small">Requests from people who need blood from you. Accept or decline pending requests.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Requested</th><th>Patient</th><th>Blood</th><th>Units</th><th>Hospital</th><th>Needed by</th><th>Requester</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="received"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-sent" class="hidden">
+        <p class="muted small">Your requests to donors. The donor's phone number appears once they accept. Mark a request fulfilled after the donation.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Requested</th><th>Patient</th><th>Blood</th><th>Units</th><th>Hospital</th><th>Needed by</th><th>Donor</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="sent"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/requests.js"></script>
+</body>
+</html>

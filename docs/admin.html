@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard - Blood Donor Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header id="nav" class="nav"></header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1>Admin Dashboard</h1>
+      <button class="btn btn-sm" onclick="loadAll()">Refresh</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Total donors</div><div class="value" id="s-donors">-</div><div class="sub" id="s-users"></div></div>
+      <div class="stat"><div class="label">Available donors</div><div class="value" id="s-available">-</div><div class="sub">Not blocked, switched on, rested 90+ days</div></div>
+      <div class="stat"><div class="label">Pending requests</div><div class="value" id="s-pending">-</div><div class="sub" id="s-requests"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Donors per blood group</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:90px">Group</th><th>Total donors</th><th style="width:90px">Total</th><th style="width:110px">Available</th></tr></thead>
+          <tbody id="group-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="donors">Donors</button>
+        <button class="tab" data-tab="requests">Requests</button>
+        <button class="tab" data-tab="import">Import donors (CSV)</button>
+      </div>
+
+      <!-- Donors -->
+      <div id="tab-donors">
+        <div class="row" style="margin-bottom:8px">
+          <div class="field"><input id="d-search" placeholder="Search name, phone or area" /></div>
+          <div class="field"><select id="d-group"></select></div>
+          <div class="field"><select id="d-status">
+            <option value="">Any status</option>
+            <option value="available">Available</option>
+            <option value="resting">Donated in last 90 days</option>
+            <option value="off">Switched off</option>
+            <option value="blocked">Blocked</option>
+          </select></div>
+        </div>
+        <p class="muted small" id="d-count"></p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Name</th><th>Phone</th><th>Blood</th><th>Gender</th><th>Location</th><th>Last donation</th><th>Status</th><th></th></tr></thead>
+            <tbody id="donor-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Requests -->
+      <div id="tab-requests" class="hidden">
+        <div class="row" style="margin-bottom:8px">
+          <div class="field" style="max-width:220px"><select id="r-status"></select></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Requested</th><th>Patient</th><th>Blood</th><th>Units</th><th>Hospital</th><th>Needed by</th><th>Requester</th><th>Donor</th><th>Status</th><th></th></tr></thead>
+            <tbody id="request-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Import -->
+      <div id="tab-import" class="hidden">
+        <p class="muted small" style="margin-top:0">
+          Upload the CSV exported from the donor registration form. Each person gets an account (login: phone number,
+          password: the default import password set on the server). Importing the same file again updates existing donors instead of duplicating them.
+        </p>
+        <form id="import-form" class="row">
+          <div class="field">
+            <label for="csv-file">CSV file</label>
+            <input id="csv-file" type="file" accept=".csv,text/csv" required />
+          </div>
+          <div class="field">
+            <label for="import-district">District for these donors</label>
+            <select id="import-district" required></select>
+          </div>
+          <div class="field" style="flex:0"><button class="btn btn-primary">Import</button></div>
+        </form>
+        <div id="import-result"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
