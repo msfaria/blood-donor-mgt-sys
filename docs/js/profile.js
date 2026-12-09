@@ -1,0 +1,122 @@
+// My Profile page: donor profile (create/update/delete, availability) + account
+requireLogin();
+
+const donorForm = document.getElementById('donor-form');
+const donorMsg = document.getElementById('donor-msg');
+const toggle = document.getElementById('available-toggle');
+let donor = null;
+
+fillSelect(donorForm.bloodGroup, BLOOD_GROUPS, 'Choose...');
+fillSelect(donorForm.gender, ['Male', 'Female', 'Other'], 'Choose...');
+fillSelect(donorForm.district, DISTRICTS, 'Choose...');
+donorForm.lastDonationDate.max = new Date().toISOString().slice(0, 10);
+
+function showDonor() {
+  const has = Boolean(donor);
+  document.getElementById('no-profile').classList.toggle('hidden', has);
+  document.getElementById('donor-status').classList.toggle('hidden', !has);
+  document.getElementById('donor-delete').classList.toggle('hidden', !has);
+  document.getElementById('donor-submit').textContent = has ? 'Save changes' : 'Register as donor';
+  if (!has) return;
+
+  donorForm.bloodGroup.value = donor.bloodGroup;
+  donorForm.gender.value = donor.gender;
+  donorForm.district.value = donor.district;
+  donorForm.area.value = donor.area || '';
+  donorForm.lastDonationDate.value = isoDate(donor.lastDonationDate);
+  toggle.checked = donor.isAvailable;
+  toggle.disabled = donor.isBlocked;
+
+  document.getElementById('status-badge').innerHTML = donorBadge(donor.status);
+  const notes = {
+    available: 'You appear in donor search.',
+    off: 'You switched availability off, so you are hidden from search.',
+    resting: `You donated in the last 90 days. You will appear in search again from ${fmtDate(donor.status.eligibleFrom)}.`,
+    blocked: 'Your donor profile was blocked by the admin. Please contact the admin.',
+  };
+  document.getElementById('status-note').textContent = notes[donor.status.code];
+}
+
+async function loadDonor() {
+  try {
+    donor = await api('/donors/me');
+    showDonor();
+  } catch (err) {
+    showMsg(donorMsg, err.message);
+  }
+}
+
+donorForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  hideMsg(donorMsg);
+  try {
+    donor = await api('/donors/me', { method: donor ? 'PUT' : 'POST', body: formData(donorForm) });
+    showDonor();
+    toast('Donor profile saved');
+  } catch (err) {
+    showMsg(donorMsg, err.message);
+  }
+});
+
+toggle.addEventListener('change', async () => {
+  try {
+    donor = await api('/donors/me/availability', { method: 'PATCH', body: { isAvailable: toggle.checked } });
+    showDonor();
+    toast(toggle.checked ? 'You are available' : 'You are now unavailable');
+  } catch (err) {
+    toggle.checked = !toggle.checked;
+    toast(err.message, true);
+  }
+});
+
+document.getElementById('donor-delete').addEventListener('click', async () => {
+  if (!confirm('Delete your donor profile? Requests sent to you will also be removed.')) return;
+  try {
+    await api('/donors/me', { method: 'DELETE' });
+    donor = null;
+    donorForm.reset();
+    showDonor();
+    toast('Donor profile deleted');
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+// ----- Account -----
+const accountForm = document.getElementById('account-form');
+const accountMsg = document.getElementById('account-msg');
+
+async function loadAccount() {
+  const user = await api('/auth/me');
+  accountForm.name.value = user.name;
+  accountForm.phone.value = user.phone;
+  accountForm.email.value = user.email || '';
+}
+
+accountForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const user = await api('/auth/me', { method: 'PUT', body: formData(accountForm) });
+    session.save(null, user);
+    renderNav(user);
+    showMsg(accountMsg, 'Account saved', 'success');
+  } catch (err) {
+    showMsg(accountMsg, err.message);
+  }
+});
+
+const passwordForm = document.getElementById('password-form');
+const passwordMsg = document.getElementById('password-msg');
+passwordForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/auth/password', { method: 'PATCH', body: formData(passwordForm) });
+    passwordForm.reset();
+    showMsg(passwordMsg, 'Password changed', 'success');
+  } catch (err) {
+    showMsg(passwordMsg, err.message);
+  }
+});
+
+loadDonor();
+loadAccount().catch((err) => showMsg(accountMsg, err.message));

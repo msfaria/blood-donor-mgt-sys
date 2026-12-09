@@ -6,7 +6,7 @@ const loginForm = document.getElementById('login-form');
 const registerForm = document.getElementById('register-form');
 
 function goHome(user) {
-  location.href = 'search.html';
+  location.href = user.role === 'admin' ? 'admin.html' : 'search.html';
 }
 
 document.querySelectorAll('.tab').forEach((tab) =>

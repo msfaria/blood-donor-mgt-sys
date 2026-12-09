@@ -87,7 +87,12 @@ function requireLogin({ admin = false } = {}) {
 }
 
 function renderNav(user) {
-  const links = [['search.html', 'Find Donors']];
+  const links = [
+    ['search.html', 'Find Donors'],
+    ['profile.html', 'My Profile'],
+    ['requests.html', 'Requests'],
+  ];
+  if (user.role === 'admin') links.push(['admin.html', 'Admin Dashboard']);
   const page = location.pathname.split('/').pop() || 'index.html';
 
   document.getElementById('nav').innerHTML = `

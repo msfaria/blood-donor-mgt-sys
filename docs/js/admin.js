@@ -1,0 +1,214 @@
+// Admin dashboard: stats, donors, requests, CSV import
+requireLogin({ admin: true });
+
+let donors = [];
+let requests = [];
+
+fillSelect(document.getElementById('d-group'), BLOOD_GROUPS, 'Any blood group');
+fillSelect(document.getElementById('r-status'), ['Pending', 'Accepted', 'Declined', 'Fulfilled'], 'Any status');
+fillSelect(document.getElementById('import-district'), DISTRICTS);
+document.getElementById('import-district').value = 'Chattogram';
+
+document.querySelectorAll('.tab').forEach((tab) =>
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
+    ['donors', 'requests', 'import'].forEach((name) =>
+      document.getElementById('tab-' + name).classList.toggle('hidden', tab.dataset.tab !== name)
+    );
+  })
+);
+
+// ----- Stats -----
+async function loadStats() {
+  const s = await api('/admin/stats');
+  document.getElementById('s-donors').textContent = s.totalDonors;
+  document.getElementById('s-users').textContent = `${s.totalUsers} registered users`;
+  document.getElementById('s-available').textContent = s.availableDonors;
+  document.getElementById('s-pending').textContent = s.pendingRequests;
+  document.getElementById('s-requests').textContent =
+    `${s.totalRequests} total · ${s.requestsByStatus.Accepted} accepted · ${s.requestsByStatus.Fulfilled} fulfilled`;
+
+  const max = Math.max(1, ...s.byBloodGroup.map((g) => g.total));
+  document.getElementById('group-table').innerHTML = s.byBloodGroup
+    .map(
+      (g) => `
+      <tr>
+        <td>${bloodBadge(g.group)}</td>
+        <td style="vertical-align:middle">
+          <div class="bar-track" title="${g.group}: ${g.total} donors, ${g.available} available">
+            ${g.total ? `<div class="bar" style="width:${(g.total / max) * 100}%"></div>` : ''}
+          </div>
+        </td>
+        <td>${g.total}</td>
+        <td>${g.available}</td>
+      </tr>`
+    )
+    .join('');
+}
+
+// ----- Donors -----
+async function loadDonors() {
+  donors = await api('/admin/donors');
+  renderDonors();
+}
+
+function renderDonors() {
+  const text = document.getElementById('d-search').value.trim().toLowerCase();
+  const group = document.getElementById('d-group').value;
+  const status = document.getElementById('d-status').value;
+  const list = donors.filter(
+    (d) =>
+      (!group || d.bloodGroup === group) &&
+      (!status || d.status.code === status) &&
+      (!text || [d.name, d.phone, d.area, d.district].join(' ').toLowerCase().includes(text))
+  );
+  document.getElementById('d-count').textContent = `Showing ${list.length} of ${donors.length} donors`;
+  document.getElementById('donor-table').innerHTML = list.length
+    ? list
+        .map(
+          (d) => `
+      <tr>
+        <td>${esc(d.name)}${d.email ? `<div class="muted small">${esc(d.email)}</div>` : ''}</td>
+        <td>${esc(d.phone)}</td>
+        <td>${bloodBadge(d.bloodGroup)}</td>
+        <td>${esc(d.gender)}</td>
+        <td>${esc(d.district)}${d.area ? `<div class="muted small">${esc(d.area)}</div>` : ''}</td>
+        <td>${fmtDate(d.lastDonationDate)}</td>
+        <td>${donorBadge(d.status)}</td>
+        <td><div class="actions">
+          <button class="btn btn-sm" onclick="toggleBlock('${d._id}', ${!d.isBlocked})">${d.isBlocked ? 'Unblock' : 'Block'}</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteDonor('${d._id}')">Delete</button>
+        </div></td>
+      </tr>`
+        )
+        .join('')
+    : '<tr><td colspan="8" class="empty">No donors found.</td></tr>';
+}
+
+['d-search', 'd-group', 'd-status'].forEach((id) => document.getElementById(id).addEventListener('input', renderDonors));
+
+async function toggleBlock(id, block) {
+  try {
+    const res = await api(`/admin/donors/${id}/block`, { method: 'PATCH', body: { isBlocked: block } });
+    toast(res.message);
+    loadAll();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function deleteDonor(id) {
+  if (!confirm('Delete this donor profile and its requests? The user account stays.')) return;
+  try {
+    await api(`/admin/donors/${id}`, { method: 'DELETE' });
+    toast('Donor deleted');
+    loadAll();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ----- Requests -----
+async function loadRequests() {
+  requests = await api('/admin/requests');
+  renderRequests();
+}
+
+function renderRequests() {
+  const status = document.getElementById('r-status').value;
+  const list = requests.filter((r) => !status || r.status === status);
+  document.getElementById('request-table').innerHTML = list.length
+    ? list
+        .map(
+          (r) => `
+      <tr>
+        <td>${fmtDate(r.createdAt)}</td>
+        <td>${esc(r.patientName)}</td>
+        <td>${bloodBadge(r.bloodGroup)}</td>
+        <td>${r.units}</td>
+        <td>${esc(r.hospital)}</td>
+        <td>${fmtDate(r.neededBy)}</td>
+        <td>${esc(r.requesterName)}<div class="muted small">${esc(r.requesterPhone)}</div></td>
+        <td>${esc(r.donorName)}<div class="muted small">${esc(r.donorPhone)}</div></td>
+        <td>${requestBadge(r.status)}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteRequest('${r._id}')">Delete</button></td>
+      </tr>`
+        )
+        .join('')
+    : '<tr><td colspan="10" class="empty">No requests found.</td></tr>';
+}
+
+document.getElementById('r-status').addEventListener('input', renderRequests);
+
+async function deleteRequest(id) {
+  if (!confirm('Delete this request?')) return;
+  try {
+    await api(`/admin/requests/${id}`, { method: 'DELETE' });
+    toast('Request deleted');
+    loadAll();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ----- CSV import -----
+// Minimal CSV parser (handles quoted fields, commas and line breaks inside quotes)
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = '';
+    } else field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((cell) => cell.trim()));
+}
+
+document.getElementById('import-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const file = document.getElementById('csv-file').files[0];
+  const result = document.getElementById('import-result');
+  const button = e.target.querySelector('button');
+  button.disabled = true;
+  result.innerHTML = '<p class="muted">Importing...</p>';
+  try {
+    const rows = parseCSV(await file.text());
+    const district = document.getElementById('import-district').value;
+    const r = await api('/admin/import', { method: 'POST', body: { rows, district } });
+    result.innerHTML = `
+      <div class="msg msg-success">Import finished: ${r.created} added, ${r.updated} updated, ${r.skipped.length} rows skipped.</div>
+      ${
+        r.skipped.length
+          ? `<h3>Skipped rows</h3>
+             <div class="table-wrap"><table>
+               <thead><tr><th>CSV line</th><th>Name</th><th>Reason</th></tr></thead>
+               <tbody>${r.skipped.map((s) => `<tr><td>${s.line}</td><td>${esc(s.name) || '-'}</td><td>${esc(s.reason)}</td></tr>`).join('')}</tbody>
+             </table></div>
+             <p class="muted small">Fix these rows in the CSV and import again. Already imported donors will just be updated.</p>`
+          : ''
+      }`;
+    loadAll();
+  } catch (err) {
+    result.innerHTML = `<div class="msg msg-error">${esc(err.message)}</div>`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function loadAll() {
+  return Promise.all([loadStats(), loadDonors(), loadRequests()]).catch((err) => toast(err.message, true));
+}
+
+loadAll();
