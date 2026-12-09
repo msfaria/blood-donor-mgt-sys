@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Profile - Blood Donor Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header id="nav" class="nav"></header>
+
+  <main class="container">
+    <h1>My Profile</h1>
+    <div class="grid-2" style="margin-top:16px">
+      <!-- Donor profile -->
+      <section class="card">
+        <h2>Donor profile</h2>
+        <div id="donor-msg" class="hidden"></div>
+
+        <div id="donor-status" class="hidden" style="margin-bottom:16px">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div>Status: <span id="status-badge"></span></div>
+            <label class="switch"><input type="checkbox" id="available-toggle" /> Available to donate</label>
+          </div>
+          <p class="muted small" id="status-note" style="margin:8px 0 0"></p>
+        </div>
+
+        <p id="no-profile" class="msg msg-info hidden">You are not registered as a donor yet. Fill in the form below to appear in donor search.</p>
+
+        <form id="donor-form">
+          <div class="row">
+            <div class="field">
+              <label for="bloodGroup">Blood group</label>
+              <select id="bloodGroup" name="bloodGroup" required></select>
+            </div>
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required></select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="district">District</label>
+              <select id="district" name="district" required></select>
+            </div>
+            <div class="field">
+              <label for="area">Area / address</label>
+              <input id="area" name="area" placeholder="e.g. Agrabad, Chattogram" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="lastDonationDate">Last donation date <span class="muted">(leave empty if never)</span></label>
+            <input id="lastDonationDate" name="lastDonationDate" type="date" />
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="donor-submit">Register as donor</button>
+            <button type="button" class="btn btn-danger hidden" id="donor-delete">Delete donor profile</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Account -->
+      <section>
+        <div class="card">
+          <h2>Account</h2>
+          <div id="account-msg" class="hidden"></div>
+          <form id="account-form">
+            <div class="field">
+              <label for="acc-name">Name</label>
+              <input id="acc-name" name="name" required />
+            </div>
+            <div class="field">
+              <label for="acc-phone">Phone number</label>
+              <input id="acc-phone" name="phone" required />
+            </div>
+            <div class="field">
+              <label for="acc-email">Email <span class="muted">(optional)</span></label>
+              <input id="acc-email" name="email" type="email" />
+            </div>
+            <button class="btn btn-primary">Save account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Change password</h2>
+          <div id="password-msg" class="hidden"></div>
+          <form id="password-form">
+            <div class="field">
+              <label for="currentPassword">Current password</label>
+              <input id="currentPassword" name="currentPassword" type="password" required />
+            </div>
+            <div class="field">
+              <label for="newPassword">New password</label>
+              <input id="newPassword" name="newPassword" type="password" minlength="4" required />
+            </div>
+            <button class="btn">Change password</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>
+
+
