@@ -179,10 +179,21 @@ function hideMsg(el) {
 }
 
 function toast(text, isError = false) {
+  // One shared container so several toasts stack instead of overlapping,
+  // and screen readers announce each one (aria-live)
+  let stack = document.getElementById('toast-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'toast-stack';
+    stack.className = 'toast-stack';
+    stack.setAttribute('aria-live', 'polite');
+    document.body.appendChild(stack);
+  }
   const el = document.createElement('div');
   el.className = 'toast' + (isError ? ' error' : '');
+  if (isError) el.setAttribute('role', 'alert'); // errors are announced immediately
   el.textContent = text;
-  document.body.appendChild(el);
+  stack.appendChild(el);
   setTimeout(() => el.remove(), 3000);
 }
 
