@@ -166,3 +166,17 @@ function toast(text, isError = false) {
 function formData(form) {
   return Object.fromEntries(new FormData(form).entries());
 }
+
+// Disable a button and show a busy label while `fn` runs (prevents double submits).
+// Keep only the API call inside `fn`, so code that changes the label afterwards is not overwritten.
+async function withBusy(button, busyLabel, fn) {
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = busyLabel;
+  try {
+    return await fn();
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+}

@@ -18,27 +18,25 @@ document.querySelectorAll('.tab').forEach((tab) =>
   })
 );
 
-async function submit(form, path) {
-  const button = form.querySelector('button');
-  button.disabled = true;
+async function submit(form, path, busyLabel) {
   hideMsg(msg);
   try {
-    const { token, user } = await api(path, { method: 'POST', body: formData(form) });
+    const { token, user } = await withBusy(form.querySelector('button'), busyLabel, () =>
+      api(path, { method: 'POST', body: formData(form) })
+    );
     session.save(token, user);
     goHome(user);
   } catch (err) {
     showMsg(msg, err.message);
-  } finally {
-    button.disabled = false;
   }
 }
 
 loginForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  submit(loginForm, '/auth/login');
+  submit(loginForm, '/auth/login', 'Logging in...');
 });
 
 registerForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  submit(registerForm, '/auth/register');
+  submit(registerForm, '/auth/register', 'Creating account...');
 });

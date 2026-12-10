@@ -76,8 +76,8 @@ function renderDonors() {
         <td>${fmtDate(d.lastDonationDate)}</td>
         <td>${donorBadge(d.status)}</td>
         <td><div class="actions">
-          <button class="btn btn-sm" onclick="toggleBlock('${d._id}', ${!d.isBlocked})">${d.isBlocked ? 'Unblock' : 'Block'}</button>
-          <button class="btn btn-sm btn-danger" onclick="deleteDonor('${d._id}')">Delete</button>
+          <button class="btn btn-sm" onclick="toggleBlock(this, '${d._id}', ${!d.isBlocked})">${d.isBlocked ? 'Unblock' : 'Block'}</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteDonor(this, '${d._id}')">Delete</button>
         </div></td>
       </tr>`
         )
@@ -87,9 +87,11 @@ function renderDonors() {
 
 ['d-search', 'd-group', 'd-status'].forEach((id) => document.getElementById(id).addEventListener('input', renderDonors));
 
-async function toggleBlock(id, block) {
+async function toggleBlock(button, id, block) {
   try {
-    const res = await api(`/admin/donors/${id}/block`, { method: 'PATCH', body: { isBlocked: block } });
+    const res = await withBusy(button, block ? 'Blocking...' : 'Unblocking...', () =>
+      api(`/admin/donors/${id}/block`, { method: 'PATCH', body: { isBlocked: block } })
+    );
     toast(res.message);
     loadAll();
   } catch (err) {
@@ -97,10 +99,10 @@ async function toggleBlock(id, block) {
   }
 }
 
-async function deleteDonor(id) {
+async function deleteDonor(button, id) {
   if (!confirm('Delete this donor profile and its requests? The user account stays.')) return;
   try {
-    await api(`/admin/donors/${id}`, { method: 'DELETE' });
+    await withBusy(button, 'Deleting...', () => api(`/admin/donors/${id}`, { method: 'DELETE' }));
     toast('Donor deleted');
     loadAll();
   } catch (err) {
@@ -131,7 +133,7 @@ function renderRequests() {
         <td>${esc(r.requesterName)}<div class="muted small">${esc(r.requesterPhone)}</div></td>
         <td>${esc(r.donorName)}<div class="muted small">${esc(r.donorPhone)}</div></td>
         <td>${requestBadge(r.status)}</td>
-        <td><button class="btn btn-sm btn-danger" onclick="deleteRequest('${r._id}')">Delete</button></td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteRequest(this, '${r._id}')">Delete</button></td>
       </tr>`
         )
         .join('')
@@ -140,10 +142,10 @@ function renderRequests() {
 
 document.getElementById('r-status').addEventListener('input', renderRequests);
 
-async function deleteRequest(id) {
+async function deleteRequest(button, id) {
   if (!confirm('Delete this request?')) return;
   try {
-    await api(`/admin/requests/${id}`, { method: 'DELETE' });
+    await withBusy(button, 'Deleting...', () => api(`/admin/requests/${id}`, { method: 'DELETE' }));
     toast('Request deleted');
     loadAll();
   } catch (err) {
@@ -181,12 +183,13 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
   const file = document.getElementById('csv-file').files[0];
   const result = document.getElementById('import-result');
   const button = e.target.querySelector('button');
-  button.disabled = true;
   result.innerHTML = '<p class="muted">Importing...</p>';
   try {
-    const rows = parseCSV(await file.text());
-    const district = document.getElementById('import-district').value;
-    const r = await api('/admin/import', { method: 'POST', body: { rows, district } });
+    const r = await withBusy(button, 'Importing...', async () => {
+      const rows = parseCSV(await file.text());
+      const district = document.getElementById('import-district').value;
+      return api('/admin/import', { method: 'POST', body: { rows, district } });
+    });
     result.innerHTML = `
       <div class="msg msg-success">Import finished: ${r.created} added, ${r.updated} updated, ${r.skipped.length} rows skipped.</div>
       ${
@@ -202,8 +205,6 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
     loadAll();
   } catch (err) {
     result.innerHTML = `<div class="msg msg-error">${esc(err.message)}</div>`;
-  } finally {
-    button.disabled = false;
   }
 });
 

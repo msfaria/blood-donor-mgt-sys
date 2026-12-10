@@ -40,8 +40,8 @@ async function loadReceived() {
           <td>${
             r.status === 'Pending'
               ? `<div class="actions">
-                   <button class="btn btn-sm btn-primary" onclick="setStatus('${r._id}','Accepted')">Accept</button>
-                   <button class="btn btn-sm" onclick="setStatus('${r._id}','Declined')">Decline</button>
+                   <button class="btn btn-sm btn-primary" onclick="setStatus(this,'${r._id}','Accepted')">Accept</button>
+                   <button class="btn btn-sm" onclick="setStatus(this,'${r._id}','Declined')">Decline</button>
                  </div>`
               : ''
           }</td>
@@ -61,9 +61,9 @@ async function loadSent() {
       ? list
           .map((r) => {
             let action = '';
-            if (r.status === 'Accepted') action = `<button class="btn btn-sm btn-primary" onclick="setStatus('${r._id}','Fulfilled')">Mark fulfilled</button>`;
-            if (r.status === 'Pending') action = `<button class="btn btn-sm btn-danger" onclick="removeRequest('${r._id}','Cancel this request?')">Cancel</button>`;
-            if (r.status === 'Declined') action = `<button class="btn btn-sm" onclick="removeRequest('${r._id}','Remove this declined request?')">Remove</button>`;
+            if (r.status === 'Accepted') action = `<button class="btn btn-sm btn-primary" onclick="setStatus(this,'${r._id}','Fulfilled')">Mark fulfilled</button>`;
+            if (r.status === 'Pending') action = `<button class="btn btn-sm btn-danger" onclick="removeRequest(this,'${r._id}','Cancel this request?')">Cancel</button>`;
+            if (r.status === 'Declined') action = `<button class="btn btn-sm" onclick="removeRequest(this,'${r._id}','Remove this declined request?')">Remove</button>`;
             return `
         <tr>
           ${commonCells(r)}
@@ -79,10 +79,12 @@ async function loadSent() {
   }
 }
 
-async function setStatus(id, status) {
+const BUSY_LABELS = { Accepted: 'Accepting...', Declined: 'Declining...', Fulfilled: 'Saving...' };
+
+async function setStatus(button, id, status) {
   if (status === 'Fulfilled' && !confirm("Mark as fulfilled? The donor's last donation date will be set to today.")) return;
   try {
-    await api(`/requests/${id}/status`, { method: 'PATCH', body: { status } });
+    await withBusy(button, BUSY_LABELS[status], () => api(`/requests/${id}/status`, { method: 'PATCH', body: { status } }));
     toast(`Request ${status.toLowerCase()}`);
     loadReceived();
     loadSent();
@@ -91,10 +93,10 @@ async function setStatus(id, status) {
   }
 }
 
-async function removeRequest(id, question) {
+async function removeRequest(button, id, question) {
   if (!confirm(question)) return;
   try {
-    await api(`/requests/${id}`, { method: 'DELETE' });
+    await withBusy(button, 'Removing...', () => api(`/requests/${id}`, { method: 'DELETE' }));
     toast('Request removed');
     loadSent();
   } catch (err) {

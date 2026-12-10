@@ -50,7 +50,10 @@ donorForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   hideMsg(donorMsg);
   try {
-    donor = await api('/donors/me', { method: donor ? 'PUT' : 'POST', body: formData(donorForm) });
+    // showDonor() runs after withBusy so its "Save changes" label is not reverted
+    donor = await withBusy(document.getElementById('donor-submit'), 'Saving...', () =>
+      api('/donors/me', { method: donor ? 'PUT' : 'POST', body: formData(donorForm) })
+    );
     showDonor();
     toast('Donor profile saved');
   } catch (err) {
@@ -69,10 +72,10 @@ toggle.addEventListener('change', async () => {
   }
 });
 
-document.getElementById('donor-delete').addEventListener('click', async () => {
+document.getElementById('donor-delete').addEventListener('click', async (e) => {
   if (!confirm('Delete your donor profile? Requests sent to you will also be removed.')) return;
   try {
-    await api('/donors/me', { method: 'DELETE' });
+    await withBusy(e.currentTarget, 'Deleting...', () => api('/donors/me', { method: 'DELETE' }));
     donor = null;
     donorForm.reset();
     showDonor();
@@ -96,7 +99,9 @@ async function loadAccount() {
 accountForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    const user = await api('/auth/me', { method: 'PUT', body: formData(accountForm) });
+    const user = await withBusy(accountForm.querySelector('button'), 'Saving...', () =>
+      api('/auth/me', { method: 'PUT', body: formData(accountForm) })
+    );
     session.save(null, user);
     renderNav(user);
     showMsg(accountMsg, 'Account saved', 'success');
@@ -110,7 +115,9 @@ const passwordMsg = document.getElementById('password-msg');
 passwordForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    await api('/auth/password', { method: 'PATCH', body: formData(passwordForm) });
+    await withBusy(passwordForm.querySelector('button'), 'Changing...', () =>
+      api('/auth/password', { method: 'PATCH', body: formData(passwordForm) })
+    );
     passwordForm.reset();
     showMsg(passwordMsg, 'Password changed', 'success');
   } catch (err) {

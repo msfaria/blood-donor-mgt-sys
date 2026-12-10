@@ -65,15 +65,12 @@ filters.addEventListener('submit', (e) => {
 requestForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const button = requestForm.querySelector('.btn-primary');
-  button.disabled = true;
   try {
-    await api('/requests', { method: 'POST', body: formData(requestForm) });
+    await withBusy(button, 'Sending...', () => api('/requests', { method: 'POST', body: formData(requestForm) }));
     dialog.close();
     toast('Request sent. Track it under Requests.');
   } catch (err) {
     showMsg(requestMsg, err.message);
-  } finally {
-    button.disabled = false;
   }
 });
 
