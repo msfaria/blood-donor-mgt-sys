@@ -9,13 +9,8 @@ fillSelect(document.getElementById('r-status'), ['Pending', 'Accepted', 'Decline
 fillSelect(document.getElementById('import-district'), DISTRICTS);
 document.getElementById('import-district').value = 'Chattogram';
 
-document.querySelectorAll('.tab').forEach((tab) =>
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
-    ['donors', 'requests', 'import'].forEach((name) =>
-      document.getElementById('tab-' + name).classList.toggle('hidden', tab.dataset.tab !== name)
-    );
-  })
+initTabs((name) =>
+  ['donors', 'requests', 'import'].forEach((n) => document.getElementById('tab-' + n).classList.toggle('hidden', n !== name))
 );
 
 // ----- Stats -----
@@ -192,7 +187,7 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
       return api('/admin/import', { method: 'POST', body: { rows, district } });
     });
     result.innerHTML = `
-      <div class="msg msg-success">Import finished: ${r.created} added, ${r.updated} updated, ${r.skipped.length} rows skipped.</div>
+      <div class="msg msg-success" role="status">Import finished: ${r.created} added, ${r.updated} updated, ${r.skipped.length} rows skipped.</div>
       ${
         r.skipped.length
           ? `<h3>Skipped rows</h3>
@@ -205,7 +200,7 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
       }`;
     loadAll();
   } catch (err) {
-    result.innerHTML = `<div class="msg msg-error">${esc(err.message)}</div>`;
+    result.innerHTML = `<div class="msg msg-error" role="alert">${esc(err.message)}</div>`;
   }
 });
 

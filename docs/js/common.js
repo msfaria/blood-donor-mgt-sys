@@ -146,8 +146,32 @@ function requestBadge(status) {
 
 function showMsg(el, text, type = 'error') {
   el.className = `msg msg-${type}`;
+  // Screen readers announce errors right away, other messages politely
+  el.setAttribute('role', type === 'error' ? 'alert' : 'status');
   el.textContent = text;
   el.classList.remove('hidden');
+}
+
+// Wire up the page's .tab buttons: marks the chosen tab active + aria-selected,
+// supports Left/Right arrow keys, and calls onSelect(name) with its data-tab value
+function initTabs(onSelect) {
+  const tabs = [...document.querySelectorAll('.tab')];
+  const select = (tab) => {
+    tabs.forEach((t) => {
+      t.classList.toggle('active', t === tab);
+      t.setAttribute('aria-selected', String(t === tab));
+    });
+    onSelect(tab.dataset.tab);
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus();
+      select(next);
+    });
+  });
 }
 
 function hideMsg(el) {

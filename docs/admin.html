@@ -33,18 +33,18 @@
     </div>
 
     <div class="card">
-      <div class="tabs">
-        <button class="tab active" data-tab="donors">Donors</button>
-        <button class="tab" data-tab="requests">Requests</button>
-        <button class="tab" data-tab="import">Import donors (CSV)</button>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="donors" id="tab-btn-donors" role="tab" aria-selected="true" aria-controls="tab-donors">Donors</button>
+        <button class="tab" data-tab="requests" id="tab-btn-requests" role="tab" aria-selected="false" aria-controls="tab-requests">Requests</button>
+        <button class="tab" data-tab="import" id="tab-btn-import" role="tab" aria-selected="false" aria-controls="tab-import">Import donors (CSV)</button>
       </div>
 
       <!-- Donors -->
-      <div id="tab-donors">
+      <div id="tab-donors" role="tabpanel" aria-labelledby="tab-btn-donors">
         <div class="row" style="margin-bottom:8px">
-          <div class="field"><input id="d-search" placeholder="Search name, phone or area" /></div>
-          <div class="field"><select id="d-group"></select></div>
-          <div class="field"><select id="d-status">
+          <div class="field"><input id="d-search" placeholder="Search name, phone or area" aria-label="Search donors by name, phone or area" /></div>
+          <div class="field"><select id="d-group" aria-label="Filter by blood group"></select></div>
+          <div class="field"><select id="d-status" aria-label="Filter by donor status">
             <option value="">Any status</option>
             <option value="available">Available</option>
             <option value="resting">Donated in last 90 days</option>
@@ -62,9 +62,9 @@
       </div>
 
       <!-- Requests -->
-      <div id="tab-requests" class="hidden">
+      <div id="tab-requests" class="hidden" role="tabpanel" aria-labelledby="tab-btn-requests">
         <div class="row" style="margin-bottom:8px">
-          <div class="field" style="max-width:220px"><select id="r-status"></select></div>
+          <div class="field" style="max-width:220px"><select id="r-status" aria-label="Filter by request status"></select></div>
         </div>
         <div class="table-scroll">
           <table>
@@ -75,7 +75,7 @@
       </div>
 
       <!-- Import -->
-      <div id="tab-import" class="hidden">
+      <div id="tab-import" class="hidden" role="tabpanel" aria-labelledby="tab-btn-import">
         <p class="muted small" style="margin-top:0">
           Upload the CSV exported from the donor registration form. Each person gets an account (login: phone number,
           password: the default import password set on the server). Importing the same file again updates existing donors instead of duplicating them.

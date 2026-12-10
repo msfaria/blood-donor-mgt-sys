@@ -4,12 +4,8 @@ requireLogin();
 const receivedBody = document.getElementById('received');
 const sentBody = document.getElementById('sent');
 
-document.querySelectorAll('.tab').forEach((tab) =>
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
-    document.getElementById('tab-received').classList.toggle('hidden', tab.dataset.tab !== 'received');
-    document.getElementById('tab-sent').classList.toggle('hidden', tab.dataset.tab !== 'sent');
-  })
+initTabs((name) =>
+  ['received', 'sent'].forEach((n) => document.getElementById('tab-' + n).classList.toggle('hidden', n !== name))
 );
 
 function commonCells(r) {

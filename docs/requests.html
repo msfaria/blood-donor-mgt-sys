@@ -13,12 +13,12 @@
   <main class="container">
     <h1>Blood Requests</h1>
     <div class="card" style="margin-top:16px">
-      <div class="tabs">
-        <button class="tab active" data-tab="received">Received (as donor)</button>
-        <button class="tab" data-tab="sent">Sent by me</button>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="received" id="tab-btn-received" role="tab" aria-selected="true" aria-controls="tab-received">Received (as donor)</button>
+        <button class="tab" data-tab="sent" id="tab-btn-sent" role="tab" aria-selected="false" aria-controls="tab-sent">Sent by me</button>
       </div>
 
-      <div id="tab-received">
+      <div id="tab-received" role="tabpanel" aria-labelledby="tab-btn-received">
         <p class="muted small">Requests from people who need blood from you. Accept or decline pending requests.</p>
         <div class="table-wrap">
           <table>
@@ -30,7 +30,7 @@
         </div>
       </div>
 
-      <div id="tab-sent" class="hidden">
+      <div id="tab-sent" class="hidden" role="tabpanel" aria-labelledby="tab-btn-sent">
         <p class="muted small">Your requests to donors. The donor's phone number appears once they accept. Mark a request fulfilled after the donation.</p>
         <div class="table-wrap">
           <table>

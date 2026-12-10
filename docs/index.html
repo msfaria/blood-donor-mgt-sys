@@ -15,13 +15,13 @@
     </div>
 
     <div class="card">
-      <div class="tabs">
-        <button class="tab active" data-tab="login">Log in</button>
-        <button class="tab" data-tab="register">Register</button>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="login" id="tab-btn-login" role="tab" aria-selected="true" aria-controls="login-form">Log in</button>
+        <button class="tab" data-tab="register" id="tab-btn-register" role="tab" aria-selected="false" aria-controls="register-form">Register</button>
       </div>
       <div id="msg" class="hidden"></div>
 
-      <form id="login-form">
+      <form id="login-form" role="tabpanel" aria-labelledby="tab-btn-login">
         <div class="field">
           <label for="identifier">Phone number or email</label>
           <input id="identifier" name="identifier" required placeholder="01XXXXXXXXX or you@example.com" />
@@ -33,7 +33,7 @@
         <button class="btn btn-primary" style="width:100%">Log in</button>
       </form>
 
-      <form id="register-form" class="hidden">
+      <form id="register-form" class="hidden" role="tabpanel" aria-labelledby="tab-btn-register">
         <div class="field">
           <label for="name">Full name</label>
           <input id="name" name="name" required />

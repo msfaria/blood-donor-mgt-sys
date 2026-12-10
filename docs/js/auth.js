@@ -9,14 +9,11 @@ function goHome(user) {
   location.href = user.role === 'admin' ? 'admin.html' : 'search.html';
 }
 
-document.querySelectorAll('.tab').forEach((tab) =>
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
-    loginForm.classList.toggle('hidden', tab.dataset.tab !== 'login');
-    registerForm.classList.toggle('hidden', tab.dataset.tab !== 'register');
-    hideMsg(msg);
-  })
-);
+initTabs((name) => {
+  loginForm.classList.toggle('hidden', name !== 'login');
+  registerForm.classList.toggle('hidden', name !== 'register');
+  hideMsg(msg);
+});
 
 async function submit(form, path, busyLabel) {
   hideMsg(msg);
