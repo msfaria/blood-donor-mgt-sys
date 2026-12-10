@@ -21,6 +21,7 @@ document.querySelectorAll('.tab').forEach((tab) =>
 // ----- Stats -----
 async function loadStats() {
   const s = await api('/admin/stats');
+  ['s-donors', 's-available', 's-pending'].forEach((id) => document.getElementById(id).classList.remove('muted'));
   document.getElementById('s-donors').textContent = s.totalDonors;
   document.getElementById('s-users').textContent = `${s.totalUsers} registered users`;
   document.getElementById('s-available').textContent = s.availableDonors;
@@ -209,7 +210,13 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
 });
 
 function loadAll() {
-  return Promise.all([loadStats(), loadDonors(), loadRequests()]).catch((err) => toast(err.message, true));
+  return Promise.all([loadStats(), loadDonors(), loadRequests()]).catch((err) => {
+    toast(err.message, true);
+    // Don't leave tables stuck on "Loading..." if a call failed
+    document.querySelectorAll('td.empty').forEach((td) => {
+      if (td.textContent === 'Loading...') td.textContent = 'Could not load data. Try Refresh.';
+    });
+  });
 }
 
 loadAll();

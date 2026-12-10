@@ -16,9 +16,9 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="label">Total donors</div><div class="value" id="s-donors">-</div><div class="sub" id="s-users"></div></div>
-      <div class="stat"><div class="label">Available donors</div><div class="value" id="s-available">-</div><div class="sub">Not blocked, switched on, rested 90+ days</div></div>
-      <div class="stat"><div class="label">Pending requests</div><div class="value" id="s-pending">-</div><div class="sub" id="s-requests"></div></div>
+      <div class="stat"><div class="label">Total donors</div><div class="value muted" id="s-donors">...</div><div class="sub" id="s-users">Loading...</div></div>
+      <div class="stat"><div class="label">Available donors</div><div class="value muted" id="s-available">...</div><div class="sub">Not blocked, switched on, rested 90+ days</div></div>
+      <div class="stat"><div class="label">Pending requests</div><div class="value muted" id="s-pending">...</div><div class="sub" id="s-requests">Loading...</div></div>
     </div>
 
     <div class="card">
@@ -26,7 +26,7 @@
       <div class="table-wrap">
         <table>
           <thead><tr><th style="width:90px">Group</th><th>Total donors</th><th style="width:90px">Total</th><th style="width:110px">Available</th></tr></thead>
-          <tbody id="group-table"></tbody>
+          <tbody id="group-table"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -55,7 +55,7 @@
         <div class="table-scroll">
           <table>
             <thead><tr><th>Name</th><th>Phone</th><th>Blood</th><th>Gender</th><th>Location</th><th>Last donation</th><th>Status</th><th></th></tr></thead>
-            <tbody id="donor-table"></tbody>
+            <tbody id="donor-table"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -68,7 +68,7 @@
         <div class="table-scroll">
           <table>
             <thead><tr><th>Requested</th><th>Patient</th><th>Blood</th><th>Units</th><th>Hospital</th><th>Needed by</th><th>Requester</th><th>Donor</th><th>Status</th><th></th></tr></thead>
-            <tbody id="request-table"></tbody>
+            <tbody id="request-table"><tr><td colspan="10" class="empty">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
