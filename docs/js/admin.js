@@ -125,7 +125,7 @@ function renderRequests() {
         <td data-label="Blood">${bloodBadge(r.bloodGroup)}</td>
         <td data-label="Units">${r.units}</td>
         <td data-label="Hospital">${esc(r.hospital)}</td>
-        <td data-label="Needed by">${fmtDate(r.neededBy)}</td>
+        <td data-label="Needed by">${neededByCell(r.neededBy, r.status)}</td>
         <td data-label="Requester">${esc(r.requesterName)}<div class="muted small">${esc(r.requesterPhone)}</div></td>
         <td data-label="Donor">${esc(r.donorName)}<div class="muted small">${esc(r.donorPhone)}</div></td>
         <td data-label="Status">${requestBadge(r.status)}</td>

@@ -15,7 +15,17 @@ function commonCells(r) {
     <td data-label="Blood">${bloodBadge(r.bloodGroup)}</td>
     <td data-label="Units">${r.units}</td>
     <td data-label="Hospital">${esc(r.hospital)}</td>
-    <td data-label="Needed by">${fmtDate(r.neededBy)}</td>`;
+    <td data-label="Needed by">${neededByCell(r.neededBy, r.status)}</td>`;
+}
+
+// Open requests first, the most urgent "Needed by" at the top; the rest keep the server's order
+function byUrgency(list) {
+  return [...list].sort((a, b) => {
+    const openA = isOpenRequest(a.status);
+    const openB = isOpenRequest(b.status);
+    if (openA !== openB) return openA ? -1 : 1;
+    return openA ? new Date(a.neededBy) - new Date(b.neededBy) : 0;
+  });
 }
 
 function person(name, phone) {
@@ -24,7 +34,7 @@ function person(name, phone) {
 
 async function loadReceived() {
   try {
-    const list = await api('/requests/received');
+    const list = byUrgency(await api('/requests/received'));
     receivedBody.innerHTML = list.length
       ? list
           .map(
@@ -52,7 +62,7 @@ async function loadReceived() {
 
 async function loadSent() {
   try {
-    const list = await api('/requests/sent');
+    const list = byUrgency(await api('/requests/sent'));
     sentBody.innerHTML = list.length
       ? list
           .map((r) => {

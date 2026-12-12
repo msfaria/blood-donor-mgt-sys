@@ -123,6 +123,13 @@ function isoDate(value) {
   return value ? new Date(value).toISOString().slice(0, 10) : '';
 }
 
+// Today's date in the user's own time zone, as yyyy-mm-dd
+// (toISOString() alone gives the UTC date, which is yesterday before 6 AM in Bangladesh)
+function localToday() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function fillSelect(select, options, placeholder) {
   select.innerHTML =
     (placeholder !== undefined ? `<option value="">${esc(placeholder)}</option>` : '') +
@@ -142,6 +149,23 @@ function donorBadge(status) {
 
 function requestBadge(status) {
   return `<span class="badge st-${status}">${esc(status)}</span>`;
+}
+
+// A request still waiting for blood (not declined or fulfilled yet)
+function isOpenRequest(status) {
+  return status === 'Pending' || status === 'Accepted';
+}
+
+// "Needed by" date, plus an Overdue / Today / Tomorrow badge while the request is open
+function neededByCell(date, status) {
+  if (!date || !isOpenRequest(status)) return fmtDate(date);
+  // Both sides are plain yyyy-mm-dd dates, so the difference is a whole number of days
+  const days = Math.round((Date.parse(isoDate(date)) - Date.parse(localToday())) / 86400000);
+  let badge = '';
+  if (days < 0) badge = '<span class="badge st-blocked">Overdue</span>';
+  else if (days === 0) badge = '<span class="badge st-blocked">Today</span>';
+  else if (days === 1) badge = '<span class="badge st-Pending">Tomorrow</span>';
+  return fmtDate(date) + (badge ? ' ' + badge : '');
 }
 
 function showMsg(el, text, type = 'error') {
