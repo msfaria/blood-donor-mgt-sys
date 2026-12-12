@@ -31,8 +31,7 @@ function logout() {
 
 // ---------- API ----------
 async function api(path, { method = 'GET', body } = {}) {
-  // Free Render servers sleep when idle; tell the user if the first call is slow
-  const slowTimer = setTimeout(() => showWakeBanner(true), 4000);
+  callStarted();
   try {
     const res = await fetch(API_BASE_URL + path, {
       method,
@@ -56,7 +55,25 @@ async function api(path, { method = 'GET', body } = {}) {
     if (err instanceof TypeError) throw new Error('Cannot reach the server. Please try again in a moment.');
     throw err;
   } finally {
-    clearTimeout(slowTimer);
+    callFinished();
+  }
+}
+
+// Free Render servers sleep when idle. If calls have been running for 4 seconds, show a
+// banner; hide it only when *every* call has finished. (A per-call timer used to hide it
+// as soon as the first of several parallel calls returned, e.g. on the admin page.)
+let callsInFlight = 0;
+let wakeTimer = null;
+
+function callStarted() {
+  callsInFlight++;
+  if (callsInFlight === 1) wakeTimer = setTimeout(() => showWakeBanner(true), 4000);
+}
+
+function callFinished() {
+  callsInFlight--;
+  if (callsInFlight === 0) {
+    clearTimeout(wakeTimer);
     showWakeBanner(false);
   }
 }
@@ -67,8 +84,12 @@ function showWakeBanner(show) {
     el = document.createElement('div');
     el.id = 'wake-banner';
     el.className = 'wake-banner';
+    el.setAttribute('role', 'status');
     el.textContent = 'Waking up the server (free hosting) - this can take up to a minute...';
-    document.body.appendChild(el);
+    // Sits right under the nav (in the page flow) instead of covering it
+    const nav = document.getElementById('nav');
+    if (nav) nav.after(el);
+    else document.body.prepend(el);
   } else if (!show && el) {
     el.remove();
   }

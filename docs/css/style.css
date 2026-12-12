@@ -566,11 +566,10 @@ td.empty {
   background: #8a1c1c;
 }
 
+/* Placed right after the nav; sticks to the top of the screen once the nav scrolls away */
 .wake-banner {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
   background: #fff4e0;
   color: #6b4a00;
   text-align: center;
