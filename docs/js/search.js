@@ -7,6 +7,18 @@ const dialog = document.getElementById('request-dialog');
 const requestForm = document.getElementById('request-form');
 const requestMsg = document.getElementById('request-msg');
 let donors = [];
+let requestedIds = new Set(); // donors I already have an open (Pending/Accepted) request with
+
+// The server refuses a second open request to the same donor, so mark those rows "Requested"
+async function loadRequested() {
+  try {
+    const sent = await api('/requests/sent');
+    requestedIds = new Set(sent.filter((r) => r.donorId && isOpenRequest(r.status)).map((r) => String(r.donorId)));
+  } catch {
+    // Not critical: rows then show the Request button as before
+  }
+}
+const requestedReady = loadRequested(); // started once, in parallel with the first search
 
 fillSelect(document.getElementById('f-group'), BLOOD_GROUPS, 'Any blood group');
 fillSelect(document.getElementById('f-district'), DISTRICTS, 'Any district');
@@ -18,6 +30,7 @@ async function search() {
   results.innerHTML = '<tr><td colspan="7" class="empty">Searching...</td></tr>';
   try {
     donors = await api('/donors?' + params);
+    await requestedReady;
     render();
   } catch (err) {
     results.innerHTML = `<tr><td colspan="7" class="empty">${esc(err.message)}</td></tr>`;
@@ -40,10 +53,17 @@ function render() {
         <td data-label="District">${esc(d.district)}</td>
         <td data-label="Area">${esc(d.area) || '<span class="muted">-</span>'}</td>
         <td data-label="Status">${donorBadge(d.status)}</td>
-        <td>${d.status.eligible ? `<button class="btn btn-sm btn-primary" onclick="openRequest(${i})">Request</button>` : ''}</td>
+        <td>${actionCell(d, i)}</td>
       </tr>`
     )
     .join('');
+}
+
+function actionCell(d, i) {
+  if (requestedIds.has(String(d._id))) {
+    return '<span class="badge st-Pending" title="You already have an open request with this donor. See Requests.">Requested</span>';
+  }
+  return d.status.eligible ? `<button class="btn btn-sm btn-primary" onclick="openRequest(${i})">Request</button>` : '';
 }
 
 function openRequest(index) {
@@ -65,8 +85,11 @@ requestForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const button = requestForm.querySelector('.btn-primary');
   try {
-    await withBusy(button, 'Sending...', () => api('/requests', { method: 'POST', body: formData(requestForm) }));
+    const body = formData(requestForm);
+    await withBusy(button, 'Sending...', () => api('/requests', { method: 'POST', body }));
     dialog.close();
+    requestedIds.add(String(body.donorId));
+    render(); // that donor's row now shows "Requested"
     toast('Request sent. Track it under Requests.');
   } catch (err) {
     showMsg(requestMsg, err.message);
