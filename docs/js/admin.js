@@ -14,9 +14,19 @@ initTabs((name) =>
 );
 
 // ----- Stats -----
+const STAT_VALUES = ['s-donors', 's-available', 's-pending'];
+
 async function loadStats() {
-  const s = await api('/admin/stats');
-  ['s-donors', 's-available', 's-pending'].forEach((id) => document.getElementById(id).classList.remove('muted'));
+  let s;
+  try {
+    s = await api('/admin/stats');
+  } catch (err) {
+    // Show a clear failed state instead of leaving the cards on "..."
+    STAT_VALUES.forEach((id) => (document.getElementById(id).textContent = '—'));
+    ['s-users', 's-requests'].forEach((id) => (document.getElementById(id).textContent = 'Could not load'));
+    throw err; // loadAll() shows the error toast
+  }
+  STAT_VALUES.forEach((id) => document.getElementById(id).classList.remove('muted'));
   document.getElementById('s-donors').textContent = s.totalDonors;
   document.getElementById('s-users').textContent = `${s.totalUsers} registered users`;
   document.getElementById('s-available').textContent = s.availableDonors;

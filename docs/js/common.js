@@ -44,8 +44,11 @@ async function api(path, { method = 'GET', body } = {}) {
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && session.token) {
+      // Session expired: go to the login page. Never settle, so the caller shows
+      // no error toast in the moment before the page changes.
       session.clear();
       location.href = 'index.html';
+      return new Promise(() => {});
     }
     if (!res.ok) throw new Error(data.message || 'Request failed');
     return data;

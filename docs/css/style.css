@@ -652,6 +652,11 @@ dialog::backdrop {
   color: var(--accent);
 }
 
+/* Loading ("...") and failed ("—") values are grey, not accent red */
+.stat .value.muted {
+  color: var(--muted);
+}
+
 .stat .sub {
   font-size: 12px;
   color: var(--muted);
