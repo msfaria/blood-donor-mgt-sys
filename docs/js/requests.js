@@ -10,7 +10,7 @@ initTabs((name) =>
 
 function commonCells(r) {
   return `
-    <td data-label="Requested">${fmtDate(r.createdAt)}</td>
+    <td data-label="Requested">${fmtLocalDate(r.createdAt)}</td>
     <td data-label="Patient">${esc(r.patientName)}</td>
     <td data-label="Blood">${bloodBadge(r.bloodGroup)}</td>
     <td data-label="Units">${r.units}</td>

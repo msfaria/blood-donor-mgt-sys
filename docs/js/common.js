@@ -144,9 +144,16 @@ function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+// For date-only fields (needed by, last donation): stored as UTC midnight, so format in UTC
 function fmtDate(value) {
   if (!value) return '-';
   return new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+// For real timestamps (createdAt): show the day it was in the user's own time zone
+function fmtLocalDate(value) {
+  if (!value) return '-';
+  return new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 // yyyy-mm-dd for <input type="date">
