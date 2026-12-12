@@ -207,7 +207,7 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
       ${
         r.skipped.length
           ? `<h3>Skipped rows</h3>
-             <div class="table-wrap"><table>
+             <div class="table-wrap"><table class="compact">
                <thead><tr><th>CSV line</th><th>Name</th><th>Reason</th></tr></thead>
                <tbody>${r.skipped.map((s) => `<tr><td>${s.line}</td><td>${esc(s.name) || '-'}</td><td>${esc(s.reason)}</td></tr>`).join('')}</tbody>
              </table></div>

@@ -406,11 +406,41 @@ textarea:focus {
   overflow-x: auto;
 }
 
+/* Wide data tables keep a minimum width and scroll sideways on small screens */
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
   min-width: 600px;
+}
+
+/* Small tables (.compact) shrink to fit the screen instead */
+table.compact {
+  min-width: 0;
+}
+
+.col-group {
+  width: 90px;
+}
+
+.col-num {
+  width: 100px;
+}
+
+@media (max-width: 640px) {
+  table.compact th,
+  table.compact td {
+    padding: 10px 6px;
+  }
+
+  table.compact .col-group,
+  table.compact .col-num {
+    width: auto;
+  }
+
+  table.compact .bar-track {
+    min-width: 50px;
+  }
 }
 
 th,
