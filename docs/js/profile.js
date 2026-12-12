@@ -38,12 +38,18 @@ function showDonor() {
   document.getElementById('status-note').textContent = notes[donor.status.code];
 }
 
+// The forms stay disabled until their data has loaded. Otherwise a slow (sleeping) server
+// shows an existing donor an empty "Register as donor" form, and submitting it fails.
 async function loadDonor() {
   try {
     donor = await api('/donors/me');
     showDonor();
+    document.getElementById('donor-fields').disabled = false;
   } catch (err) {
-    showMsg(donorMsg, err.message);
+    // Stay disabled: we don't know whether a profile exists, so saving could go wrong
+    showMsg(donorMsg, `${err.message} Reload the page to try again.`);
+  } finally {
+    document.getElementById('donor-loading').classList.add('hidden');
   }
 }
 
@@ -92,10 +98,17 @@ const accountForm = document.getElementById('account-form');
 const accountMsg = document.getElementById('account-msg');
 
 async function loadAccount() {
-  const user = await api('/auth/me');
-  accountForm.name.value = user.name;
-  accountForm.phone.value = user.phone;
-  accountForm.email.value = user.email || '';
+  try {
+    const user = await api('/auth/me');
+    accountForm.name.value = user.name;
+    accountForm.phone.value = user.phone;
+    accountForm.email.value = user.email || '';
+    document.getElementById('account-fields').disabled = false;
+  } catch (err) {
+    showMsg(accountMsg, `${err.message} Reload the page to try again.`);
+  } finally {
+    document.getElementById('account-loading').classList.add('hidden');
+  }
 }
 
 accountForm.addEventListener('submit', async (e) => {
@@ -128,4 +141,4 @@ passwordForm.addEventListener('submit', async (e) => {
 });
 
 loadDonor();
-loadAccount().catch((err) => showMsg(accountMsg, err.message));
+loadAccount();

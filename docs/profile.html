@@ -16,6 +16,7 @@
       <section class="card">
         <h2>Donor profile</h2>
         <div id="donor-msg" class="hidden"></div>
+        <p id="donor-loading" class="msg msg-info" role="status">Loading your donor profile...</p>
 
         <div id="donor-status" class="hidden" style="margin-bottom:16px">
           <div class="row" style="justify-content:space-between;align-items:center">
@@ -28,34 +29,37 @@
         <p id="no-profile" class="msg msg-info hidden">You are not registered as a donor yet. Fill in the form below to appear in donor search.</p>
 
         <form id="donor-form">
-          <div class="row">
-            <div class="field">
-              <label for="bloodGroup">Blood group</label>
-              <select id="bloodGroup" name="bloodGroup" required></select>
+          <!-- Disabled until the saved profile has loaded (enabled by profile.js) -->
+          <fieldset id="donor-fields" class="form-fields" disabled>
+            <div class="row">
+              <div class="field">
+                <label for="bloodGroup">Blood group</label>
+                <select id="bloodGroup" name="bloodGroup" required></select>
+              </div>
+              <div class="field">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required></select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="district">District</label>
+                <select id="district" name="district" required></select>
+              </div>
+              <div class="field">
+                <label for="area">Area / address</label>
+                <input id="area" name="area" placeholder="e.g. Agrabad, Chattogram" />
+              </div>
             </div>
             <div class="field">
-              <label for="gender">Gender</label>
-              <select id="gender" name="gender" required></select>
+              <label for="lastDonationDate">Last donation date <span class="muted">(leave empty if never)</span></label>
+              <input id="lastDonationDate" name="lastDonationDate" type="date" />
             </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="district">District</label>
-              <select id="district" name="district" required></select>
+            <div class="actions">
+              <button class="btn btn-primary" id="donor-submit">Register as donor</button>
+              <button type="button" class="btn btn-danger hidden" id="donor-delete">Delete donor profile</button>
             </div>
-            <div class="field">
-              <label for="area">Area / address</label>
-              <input id="area" name="area" placeholder="e.g. Agrabad, Chattogram" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="lastDonationDate">Last donation date <span class="muted">(leave empty if never)</span></label>
-            <input id="lastDonationDate" name="lastDonationDate" type="date" />
-          </div>
-          <div class="actions">
-            <button class="btn btn-primary" id="donor-submit">Register as donor</button>
-            <button type="button" class="btn btn-danger hidden" id="donor-delete">Delete donor profile</button>
-          </div>
+          </fieldset>
         </form>
       </section>
 
@@ -64,20 +68,24 @@
         <div class="card">
           <h2>Account</h2>
           <div id="account-msg" class="hidden"></div>
+          <p id="account-loading" class="muted small" role="status">Loading your account...</p>
           <form id="account-form">
-            <div class="field">
-              <label for="acc-name">Name</label>
-              <input id="acc-name" name="name" required />
-            </div>
-            <div class="field">
-              <label for="acc-phone">Phone number</label>
-              <input id="acc-phone" name="phone" required />
-            </div>
-            <div class="field">
-              <label for="acc-email">Email <span class="muted">(optional)</span></label>
-              <input id="acc-email" name="email" type="email" />
-            </div>
-            <button class="btn btn-primary">Save account</button>
+            <!-- Disabled until the account details have loaded (enabled by profile.js) -->
+            <fieldset id="account-fields" class="form-fields" disabled>
+              <div class="field">
+                <label for="acc-name">Name</label>
+                <input id="acc-name" name="name" required />
+              </div>
+              <div class="field">
+                <label for="acc-phone">Phone number</label>
+                <input id="acc-phone" name="phone" required />
+              </div>
+              <div class="field">
+                <label for="acc-email">Email <span class="muted">(optional)</span></label>
+                <input id="acc-email" name="email" type="email" />
+              </div>
+              <button class="btn btn-primary">Save account</button>
+            </fieldset>
           </form>
         </div>
 

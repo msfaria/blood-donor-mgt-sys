@@ -251,6 +251,18 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(180,35,54,0.18);
 }
 
+/* Groups form controls so a whole form can be disabled at once; no visual box of its own */
+.form-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.form-fields:disabled {
+  opacity: 0.65;
+}
+
 .check {
   display: flex;
   align-items: center;
