@@ -37,10 +37,20 @@ async function search() {
   }
 }
 
+// The server returns at most this many donors per search (backend/src/routes/donors.js)
+const SEARCH_LIMIT = 300;
+
 function render() {
-  document.getElementById('result-count').textContent = `${donors.length} donor${donors.length === 1 ? '' : 's'} found`;
+  const capped = donors.length >= SEARCH_LIMIT;
+  document.getElementById('result-count').textContent = capped
+    ? `Showing the first ${SEARCH_LIMIT} donors`
+    : `${donors.length} donor${donors.length === 1 ? '' : 's'} found`;
+  const note = document.getElementById('result-note');
+  note.textContent = 'There may be more. Choose a blood group, district or area to narrow the results.';
+  note.classList.toggle('hidden', !capped);
+
   if (!donors.length) {
-    results.innerHTML = '<tr><td colspan="7" class="empty">No donors match these filters.</td></tr>';
+    results.innerHTML = `<tr><td colspan="7" class="empty">${emptyMessage()}</td></tr>`;
     return;
   }
   results.innerHTML = donors
@@ -57,6 +67,22 @@ function render() {
       </tr>`
     )
     .join('');
+}
+
+// Say why nothing matched and offer the next step
+function emptyMessage() {
+  const f = formData(filters);
+  const hasFilters = Boolean(f.bloodGroup || f.district || f.area);
+  let text = f.includeUnavailable
+    ? 'No donors match these filters.'
+    : 'No available donors match these filters. Tick "Also show unavailable donors" to include donors who are resting or switched off.';
+  if (hasFilters) text += '<div class="empty-actions"><button type="button" class="btn btn-sm" onclick="clearFilters()">Clear filters</button></div>';
+  return text;
+}
+
+function clearFilters() {
+  filters.reset();
+  search();
 }
 
 function actionCell(d, i) {

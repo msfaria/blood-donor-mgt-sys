@@ -445,6 +445,11 @@ td.empty {
   padding: 26px;
 }
 
+/* Follow-up button under an empty-state message */
+.empty-actions {
+  margin-top: 10px;
+}
+
 /* Badges */
 
 .badge {
