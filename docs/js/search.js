@@ -10,7 +10,7 @@ let donors = [];
 
 fillSelect(document.getElementById('f-group'), BLOOD_GROUPS, 'Any blood group');
 fillSelect(document.getElementById('f-district'), DISTRICTS, 'Any district');
-document.getElementById('neededBy').min = new Date().toISOString().slice(0, 10);
+document.getElementById('neededBy').min = localToday(); // local date, so "yesterday" can't be picked before 6 AM
 
 async function search() {
   const params = new URLSearchParams();
