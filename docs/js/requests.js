@@ -28,6 +28,13 @@ function byUrgency(list) {
   });
 }
 
+// Number of requests shown on each tab, so you can see the other tab's count without opening it
+function showTabCount(id, count) {
+  const el = document.getElementById(id);
+  el.textContent = count;
+  el.classList.toggle('hidden', count === 0);
+}
+
 function person(name, phone) {
   return `${esc(name)}<div class="muted small">${esc(phone)}</div>`;
 }
@@ -36,6 +43,7 @@ async function loadReceived() {
   try {
     const list = byUrgency(await api('/requests/received'));
     refreshNavBadge(list); // runs on page load and again after every Accept / Decline
+    showTabCount('count-received', list.length);
     receivedBody.innerHTML = list.length
       ? list
           .map(
@@ -64,6 +72,7 @@ async function loadReceived() {
 async function loadSent() {
   try {
     const list = byUrgency(await api('/requests/sent'));
+    showTabCount('count-sent', list.length);
     sentBody.innerHTML = list.length
       ? list
           .map((r) => {

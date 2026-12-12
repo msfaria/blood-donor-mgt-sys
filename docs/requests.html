@@ -13,8 +13,8 @@
     <h1>Blood Requests</h1>
     <div class="card mt-16">
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="received" id="tab-btn-received" role="tab" aria-selected="true" aria-controls="tab-received">Received (as donor)</button>
-        <button class="tab" data-tab="sent" id="tab-btn-sent" role="tab" aria-selected="false" aria-controls="tab-sent">Sent by me</button>
+        <button class="tab active" data-tab="received" id="tab-btn-received" role="tab" aria-selected="true" aria-controls="tab-received">Received (as donor) <span class="tab-count hidden" id="count-received"></span></button>
+        <button class="tab" data-tab="sent" id="tab-btn-sent" role="tab" aria-selected="false" aria-controls="tab-sent">Sent by me <span class="tab-count hidden" id="count-sent"></span></button>
       </div>
 
       <div id="tab-received" role="tabpanel" aria-labelledby="tab-btn-received">

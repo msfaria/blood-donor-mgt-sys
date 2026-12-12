@@ -9,9 +9,11 @@ fillSelect(document.getElementById('r-status'), ['Pending', 'Accepted', 'Decline
 fillSelect(document.getElementById('import-district'), DISTRICTS);
 document.getElementById('import-district').value = 'Chattogram';
 
-initTabs((name) =>
-  ['donors', 'requests', 'import'].forEach((n) => document.getElementById('tab-' + n).classList.toggle('hidden', n !== name))
-);
+initTabs((name) => {
+  ['donors', 'requests', 'import'].forEach((n) => document.getElementById('tab-' + n).classList.toggle('hidden', n !== name));
+  // An old import result shouldn't still be there when you come back to import another file
+  if (name !== 'import') document.getElementById('import-result').innerHTML = '';
+});
 
 // ----- Stats -----
 const STAT_VALUES = ['s-donors', 's-available', 's-pending'];
@@ -246,6 +248,9 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
              <p class="muted small">Fix these rows in the CSV and import again. Already imported donors will just be updated.</p>`
           : ''
       }`;
+    // Clear the chosen file so the same file isn't imported twice by accident.
+    // (Not form.reset(): that would also change the district back to the first one in the list.)
+    document.getElementById('csv-file').value = '';
     loadAll();
   } catch (err) {
     result.innerHTML = `<div class="msg msg-error" role="alert">${esc(err.message)}</div>`;
