@@ -69,13 +69,19 @@ donorForm.addEventListener('submit', async (e) => {
 });
 
 toggle.addEventListener('change', async () => {
+  const wanted = toggle.checked;
+  // Locked while saving: quick repeated clicks could finish out of order and leave
+  // the switch showing a different value from the one actually saved
+  toggle.disabled = true;
   try {
-    donor = await api('/donors/me/availability', { method: 'PATCH', body: { isAvailable: toggle.checked } });
+    donor = await api('/donors/me/availability', { method: 'PATCH', body: { isAvailable: wanted } });
     showDonor();
-    toast(toggle.checked ? 'You are available' : 'You are now unavailable');
+    toast(wanted ? 'You are available' : 'You are now unavailable');
   } catch (err) {
-    toggle.checked = !toggle.checked;
+    toggle.checked = !wanted;
     toast(err.message, true);
+  } finally {
+    toggle.disabled = Boolean(donor?.isBlocked); // blocked donors can't change it at all
   }
 });
 

@@ -746,6 +746,12 @@ dialog::backdrop {
   left: 22px;
 }
 
+/* While saving, or for blocked donors */
+.switch input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* Admin Tables */
 
 .table-scroll {
