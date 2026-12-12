@@ -334,14 +334,28 @@ function initPasswordToggles() {
 
 // Disable a button and show a busy label while `fn` runs (prevents double submits).
 // Keep only the API call inside `fn`, so code that changes the label afterwards is not overwritten.
+// The button keeps its width so neighbouring buttons don't jump: if the busy label doesn't fit,
+// it shows a spinner instead (the busy label is still given to screen readers).
 async function withBusy(button, busyLabel, fn) {
   const label = button.textContent;
+  const width = button.getBoundingClientRect().width;
   button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  if (width) button.style.width = `${width}px`; // 0 when the button isn't visible: nothing to lock
   button.textContent = busyLabel;
+  if (button.scrollWidth > button.clientWidth) {
+    button.textContent = label;
+    button.classList.add('is-busy');
+    button.setAttribute('aria-label', busyLabel);
+  }
   try {
     return await fn();
   } finally {
     button.disabled = false;
+    button.removeAttribute('aria-busy');
+    button.removeAttribute('aria-label');
+    button.classList.remove('is-busy');
+    button.style.width = '';
     button.textContent = label;
   }
 }
