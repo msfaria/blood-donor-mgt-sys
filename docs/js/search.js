@@ -24,18 +24,36 @@ fillSelect(document.getElementById('f-group'), BLOOD_GROUPS, 'Any blood group');
 fillSelect(document.getElementById('f-district'), DISTRICTS, 'Any district');
 document.getElementById('neededBy').min = localToday(); // local date, so "yesterday" can't be picked before 6 AM
 
+const searchButton = filters.querySelector('.btn-primary');
+let searchSeq = 0; // number of the newest search; responses from older searches are ignored
+
 async function search() {
+  const seq = ++searchSeq;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(formData(filters))) if (value) params.set(key, value);
   results.innerHTML = '<tr><td colspan="7" class="empty">Searching...</td></tr>';
+  searchButton.disabled = true;
+  searchButton.textContent = 'Searching...';
   try {
-    donors = await api('/donors?' + params);
+    const list = await api('/donors?' + params);
     await requestedReady;
+    if (seq !== searchSeq) return; // a newer search started meanwhile: drop this stale result
+    donors = list;
     render();
   } catch (err) {
-    results.innerHTML = `<tr><td colspan="7" class="empty">${esc(err.message)}</td></tr>`;
+    if (seq === searchSeq) results.innerHTML = `<tr><td colspan="7" class="empty">${esc(err.message)}</td></tr>`;
+  } finally {
+    // Only the newest search restores the button (overlapping searches would otherwise fight over it)
+    if (seq === searchSeq) {
+      searchButton.disabled = false;
+      searchButton.textContent = 'Search';
+    }
   }
 }
+
+// Apply filters as soon as they change; the area box waits until typing pauses
+['f-group', 'f-district', 'f-all'].forEach((id) => document.getElementById(id).addEventListener('change', search));
+document.getElementById('f-area').addEventListener('input', debounce(search, 300));
 
 // The server returns at most this many donors per search (backend/src/routes/donors.js)
 const SEARCH_LIMIT = 300;

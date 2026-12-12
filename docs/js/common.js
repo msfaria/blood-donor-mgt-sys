@@ -259,6 +259,15 @@ function toast(text, isError = false) {
   setTimeout(() => el.remove(), 3000);
 }
 
+// Run fn only after calls have stopped for `ms` milliseconds (e.g. while the user is typing)
+function debounce(fn, ms) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
+
 // Read a <form> into a plain object
 function formData(form) {
   return Object.fromEntries(new FormData(form).entries());
