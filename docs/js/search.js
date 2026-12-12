@@ -34,13 +34,13 @@ function render() {
     .map(
       (d, i) => `
       <tr>
-        <td>${esc(d.name)}</td>
-        <td>${bloodBadge(d.bloodGroup)}</td>
-        <td>${esc(d.gender)}</td>
-        <td>${esc(d.district)}</td>
-        <td>${esc(d.area) || '<span class="muted">-</span>'}</td>
-        <td class="muted">${esc(d.phone)}</td>
-        <td>${donorBadge(d.status)}</td>
+        <td data-label="Name">${esc(d.name)}</td>
+        <td data-label="Blood">${bloodBadge(d.bloodGroup)}</td>
+        <td data-label="Gender">${esc(d.gender)}</td>
+        <td data-label="District">${esc(d.district)}</td>
+        <td data-label="Area">${esc(d.area) || '<span class="muted">-</span>'}</td>
+        <td data-label="Phone" class="muted">${esc(d.phone)}</td>
+        <td data-label="Status">${donorBadge(d.status)}</td>
         <td>${d.status.eligible ? `<button class="btn btn-sm btn-primary" onclick="openRequest(${i})">Request</button>` : ''}</td>
       </tr>`
     )

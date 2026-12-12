@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Requests - Blood Donor Management System</title>
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/ui-extras.css" />
 </head>
 <body>
   <header id="nav" class="nav"></header>
@@ -21,7 +20,7 @@
       <div id="tab-received" role="tabpanel" aria-labelledby="tab-btn-received">
         <p class="muted small">Requests from people who need blood from you. Accept or decline pending requests.</p>
         <div class="table-wrap">
-          <table>
+          <table class="cards-sm">
             <thead>
               <tr><th>Requested</th><th>Patient</th><th>Blood</th><th>Units</th><th>Hospital</th><th>Needed by</th><th>Requester</th><th>Status</th><th></th></tr>
             </thead>
@@ -33,7 +32,7 @@
       <div id="tab-sent" class="hidden" role="tabpanel" aria-labelledby="tab-btn-sent">
         <p class="muted small">Your requests to donors. The donor's phone number appears once they accept. Mark a request fulfilled after the donation.</p>
         <div class="table-wrap">
-          <table>
+          <table class="cards-sm">
             <thead>
               <tr><th>Requested</th><th>Patient</th><th>Blood</th><th>Units</th><th>Hospital</th><th>Needed by</th><th>Donor</th><th>Status</th><th></th></tr>
             </thead>

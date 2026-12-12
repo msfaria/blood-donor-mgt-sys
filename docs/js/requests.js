@@ -10,12 +10,12 @@ initTabs((name) =>
 
 function commonCells(r) {
   return `
-    <td>${fmtDate(r.createdAt)}</td>
-    <td>${esc(r.patientName)}</td>
-    <td>${bloodBadge(r.bloodGroup)}</td>
-    <td>${r.units}</td>
-    <td>${esc(r.hospital)}</td>
-    <td>${fmtDate(r.neededBy)}</td>`;
+    <td data-label="Requested">${fmtDate(r.createdAt)}</td>
+    <td data-label="Patient">${esc(r.patientName)}</td>
+    <td data-label="Blood">${bloodBadge(r.bloodGroup)}</td>
+    <td data-label="Units">${r.units}</td>
+    <td data-label="Hospital">${esc(r.hospital)}</td>
+    <td data-label="Needed by">${fmtDate(r.neededBy)}</td>`;
 }
 
 function person(name, phone) {
@@ -31,8 +31,8 @@ async function loadReceived() {
             (r) => `
         <tr>
           ${commonCells(r)}
-          <td>${person(r.requesterName, r.requesterPhone)}</td>
-          <td>${requestBadge(r.status)}</td>
+          <td data-label="Requester">${person(r.requesterName, r.requesterPhone)}</td>
+          <td data-label="Status">${requestBadge(r.status)}</td>
           <td>${
             r.status === 'Pending'
               ? `<div class="actions">
@@ -63,8 +63,8 @@ async function loadSent() {
             return `
         <tr>
           ${commonCells(r)}
-          <td>${person(r.donorName, r.donorPhone)}</td>
-          <td>${requestBadge(r.status)}</td>
+          <td data-label="Donor">${person(r.donorName, r.donorPhone)}</td>
+          <td data-label="Status">${requestBadge(r.status)}</td>
           <td>${action}</td>
         </tr>`;
           })

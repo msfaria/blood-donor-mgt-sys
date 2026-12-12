@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Admin Dashboard - Blood Donor Management System</title>
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/ui-extras.css" />
 </head>
 <body>
   <header id="nav" class="nav"></header>
@@ -54,7 +53,7 @@
         </div>
         <p class="muted small" id="d-count"></p>
         <div class="table-scroll">
-          <table>
+          <table class="cards-sm">
             <thead><tr><th>Name</th><th>Phone</th><th>Blood</th><th>Gender</th><th>Location</th><th>Last donation</th><th>Status</th><th></th></tr></thead>
             <tbody id="donor-table"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
           </table>
@@ -67,7 +66,7 @@
           <div class="field" style="max-width:220px"><select id="r-status" aria-label="Filter by request status"></select></div>
         </div>
         <div class="table-scroll">
-          <table>
+          <table class="cards-sm">
             <thead><tr><th>Requested</th><th>Patient</th><th>Blood</th><th>Units</th><th>Hospital</th><th>Needed by</th><th>Requester</th><th>Donor</th><th>Status</th><th></th></tr></thead>
             <tbody id="request-table"><tr><td colspan="10" class="empty">Loading...</td></tr></tbody>
           </table>

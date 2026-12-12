@@ -64,13 +64,13 @@ function renderDonors() {
         .map(
           (d) => `
       <tr>
-        <td>${esc(d.name)}${d.email ? `<div class="muted small">${esc(d.email)}</div>` : ''}</td>
-        <td>${esc(d.phone)}</td>
-        <td>${bloodBadge(d.bloodGroup)}</td>
-        <td>${esc(d.gender)}</td>
-        <td>${esc(d.district)}${d.area ? `<div class="muted small">${esc(d.area)}</div>` : ''}</td>
-        <td>${fmtDate(d.lastDonationDate)}</td>
-        <td>${donorBadge(d.status)}</td>
+        <td data-label="Name">${esc(d.name)}${d.email ? `<div class="muted small">${esc(d.email)}</div>` : ''}</td>
+        <td data-label="Phone">${esc(d.phone)}</td>
+        <td data-label="Blood">${bloodBadge(d.bloodGroup)}</td>
+        <td data-label="Gender">${esc(d.gender)}</td>
+        <td data-label="Location">${esc(d.district)}${d.area ? `<div class="muted small">${esc(d.area)}</div>` : ''}</td>
+        <td data-label="Last donation">${fmtDate(d.lastDonationDate)}</td>
+        <td data-label="Status">${donorBadge(d.status)}</td>
         <td><div class="actions">
           <button class="btn btn-sm" onclick="toggleBlock(this, '${d._id}', ${!d.isBlocked})">${d.isBlocked ? 'Unblock' : 'Block'}</button>
           <button class="btn btn-sm btn-danger" onclick="deleteDonor(this, '${d._id}')">Delete</button>
@@ -120,15 +120,15 @@ function renderRequests() {
         .map(
           (r) => `
       <tr>
-        <td>${fmtDate(r.createdAt)}</td>
-        <td>${esc(r.patientName)}</td>
-        <td>${bloodBadge(r.bloodGroup)}</td>
-        <td>${r.units}</td>
-        <td>${esc(r.hospital)}</td>
-        <td>${fmtDate(r.neededBy)}</td>
-        <td>${esc(r.requesterName)}<div class="muted small">${esc(r.requesterPhone)}</div></td>
-        <td>${esc(r.donorName)}<div class="muted small">${esc(r.donorPhone)}</div></td>
-        <td>${requestBadge(r.status)}</td>
+        <td data-label="Requested">${fmtDate(r.createdAt)}</td>
+        <td data-label="Patient">${esc(r.patientName)}</td>
+        <td data-label="Blood">${bloodBadge(r.bloodGroup)}</td>
+        <td data-label="Units">${r.units}</td>
+        <td data-label="Hospital">${esc(r.hospital)}</td>
+        <td data-label="Needed by">${fmtDate(r.neededBy)}</td>
+        <td data-label="Requester">${esc(r.requesterName)}<div class="muted small">${esc(r.requesterPhone)}</div></td>
+        <td data-label="Donor">${esc(r.donorName)}<div class="muted small">${esc(r.donorPhone)}</div></td>
+        <td data-label="Status">${requestBadge(r.status)}</td>
         <td><button class="btn btn-sm btn-danger" onclick="deleteRequest(this, '${r._id}')">Delete</button></td>
       </tr>`
         )
