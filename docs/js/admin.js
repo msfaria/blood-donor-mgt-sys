@@ -40,7 +40,7 @@ async function loadStats() {
       (g) => `
       <tr>
         <td>${bloodBadge(g.group)}</td>
-        <td style="vertical-align:middle">
+        <td>
           <div class="bar-track" title="${g.group}: ${g.total} donors, ${g.available} available" aria-hidden="true">
             ${
               g.total

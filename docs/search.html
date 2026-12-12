@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Find Donors - Blood Donor Management System</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header id="nav" class="nav"></header>
@@ -27,13 +27,13 @@
         </div>
         <div class="field">
           <label for="f-area">Area</label>
-          <input id="f-area" name="area" placeholder="e.g. Agrabad" />
+          <input id="f-area" name="area" type="search" autocomplete="off" placeholder="e.g. Agrabad" />
         </div>
-        <div class="field" style="flex:0">
+        <div class="field field-auto">
           <button class="btn btn-primary">Search</button>
         </div>
       </div>
-      <label class="check" style="margin:0">
+      <label class="check m-0">
         <input type="checkbox" id="f-all" name="includeUnavailable" value="true" /> Also show unavailable donors
       </label>
     </form>
@@ -64,7 +64,7 @@
       </div>
       <div class="field">
         <label for="patientName">Patient name</label>
-        <input id="patientName" name="patientName" required />
+        <input id="patientName" name="patientName" autocomplete="off" required />
       </div>
       <div class="row">
         <div class="field">
@@ -78,9 +78,9 @@
       </div>
       <div class="field">
         <label for="hospital">Hospital</label>
-        <input id="hospital" name="hospital" required />
+        <input id="hospital" name="hospital" autocomplete="off" required />
       </div>
-      <div class="actions" style="justify-content:flex-end">
+      <div class="actions justify-end">
         <button type="button" class="btn" onclick="this.closest('dialog').close()">Cancel</button>
         <button class="btn btn-primary">Send request</button>
       </div>

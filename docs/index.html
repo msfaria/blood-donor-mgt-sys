@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Login - Blood Donor Management System</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div class="auth-wrap">
@@ -23,36 +23,36 @@
       <form id="login-form" role="tabpanel" aria-labelledby="tab-btn-login">
         <div class="field">
           <label for="identifier">Phone number or email</label>
-          <input id="identifier" name="identifier" required placeholder="01XXXXXXXXX or you@example.com" />
+          <input id="identifier" name="identifier" autocomplete="username" required placeholder="01XXXXXXXXX or you@example.com" />
         </div>
         <div class="field">
           <label for="login-password">Password</label>
-          <input id="login-password" name="password" type="password" required />
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
         </div>
-        <button class="btn btn-primary" style="width:100%">Log in</button>
+        <button class="btn btn-primary btn-block">Log in</button>
       </form>
 
       <form id="register-form" class="hidden" role="tabpanel" aria-labelledby="tab-btn-register">
         <div class="field">
           <label for="name">Full name</label>
-          <input id="name" name="name" required />
+          <input id="name" name="name" autocomplete="name" required />
         </div>
         <div class="field">
           <label for="phone">Phone number</label>
-          <input id="phone" name="phone" required placeholder="01XXXXXXXXX" />
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="01XXXXXXXXX" />
         </div>
         <div class="field">
           <label for="email">Email <span class="muted">(optional)</span></label>
-          <input id="email" name="email" type="email" />
+          <input id="email" name="email" type="email" autocomplete="email" />
         </div>
         <div class="field">
           <label for="reg-password">Password</label>
-          <input id="reg-password" name="password" type="password" minlength="4" required />
+          <input id="reg-password" name="password" type="password" autocomplete="new-password" minlength="4" required />
         </div>
-        <button class="btn btn-primary" style="width:100%">Create account</button>
+        <button class="btn btn-primary btn-block">Create account</button>
       </form>
     </div>
-    <p class="muted small" style="text-align:center">Added to the system by the admin? Log in with your phone number and the default password the admin gave you.</p>
+    <p class="muted small text-center">Added to the system by the admin? Log in with your phone number and the default password the admin gave you.</p>
   </div>
 
   <script src="js/config.js"></script>
