@@ -15,31 +15,30 @@ document.getElementById('neededBy').min = localToday(); // local date, so "yeste
 async function search() {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(formData(filters))) if (value) params.set(key, value);
-  results.innerHTML = '<tr><td colspan="8" class="empty">Searching...</td></tr>';
+  results.innerHTML = '<tr><td colspan="7" class="empty">Searching...</td></tr>';
   try {
     donors = await api('/donors?' + params);
     render();
   } catch (err) {
-    results.innerHTML = `<tr><td colspan="8" class="empty">${esc(err.message)}</td></tr>`;
+    results.innerHTML = `<tr><td colspan="7" class="empty">${esc(err.message)}</td></tr>`;
   }
 }
 
 function render() {
   document.getElementById('result-count').textContent = `${donors.length} donor${donors.length === 1 ? '' : 's'} found`;
   if (!donors.length) {
-    results.innerHTML = '<tr><td colspan="8" class="empty">No donors match these filters.</td></tr>';
+    results.innerHTML = '<tr><td colspan="7" class="empty">No donors match these filters.</td></tr>';
     return;
   }
   results.innerHTML = donors
     .map(
       (d, i) => `
       <tr>
-        <td data-label="Name">${esc(d.name)}</td>
+        <td data-label="Name">${esc(d.name)}<div class="muted small">${esc(d.phone)}</div></td>
         <td data-label="Blood">${bloodBadge(d.bloodGroup)}</td>
         <td data-label="Gender">${esc(d.gender)}</td>
         <td data-label="District">${esc(d.district)}</td>
         <td data-label="Area">${esc(d.area) || '<span class="muted">-</span>'}</td>
-        <td data-label="Phone" class="muted">${esc(d.phone)}</td>
         <td data-label="Status">${donorBadge(d.status)}</td>
         <td>${d.status.eligible ? `<button class="btn btn-sm btn-primary" onclick="openRequest(${i})">Request</button>` : ''}</td>
       </tr>`

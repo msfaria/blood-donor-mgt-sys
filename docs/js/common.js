@@ -257,6 +257,32 @@ function formData(form) {
   return Object.fromEntries(new FormData(form).entries());
 }
 
+// Add a Show/Hide button inside every password field on the page
+function initPasswordToggles() {
+  document.querySelectorAll('input[type="password"]').forEach((input) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'pw-wrap';
+    input.before(wrap);
+    wrap.append(input);
+
+    const button = document.createElement('button');
+    button.type = 'button'; // never submits the form
+    button.className = 'pw-toggle';
+    const update = (visible) => {
+      input.type = visible ? 'text' : 'password';
+      button.textContent = visible ? 'Hide' : 'Show';
+      button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    };
+    update(false);
+    button.addEventListener('click', () => {
+      update(input.type === 'password');
+      input.focus();
+    });
+    input.form?.addEventListener('reset', () => update(false)); // hide again after form.reset()
+    wrap.append(button);
+  });
+}
+
 // Disable a button and show a busy label while `fn` runs (prevents double submits).
 // Keep only the API call inside `fn`, so code that changes the label afterwards is not overwritten.
 async function withBusy(button, busyLabel, fn) {

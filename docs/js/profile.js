@@ -10,6 +10,7 @@ fillSelect(donorForm.bloodGroup, BLOOD_GROUPS, 'Choose...');
 fillSelect(donorForm.gender, ['Male', 'Female', 'Other'], 'Choose...');
 fillSelect(donorForm.district, DISTRICTS, 'Choose...');
 donorForm.lastDonationDate.max = new Date().toISOString().slice(0, 10);
+initPasswordToggles();
 
 function showDonor() {
   const has = Boolean(donor);
@@ -100,7 +101,7 @@ async function loadAccount() {
 accountForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    const user = await withBusy(accountForm.querySelector('button'), 'Saving...', () =>
+    const user = await withBusy(accountForm.querySelector('.btn'), 'Saving...', () =>
       api('/auth/me', { method: 'PUT', body: formData(accountForm) })
     );
     session.save(null, user);
@@ -116,7 +117,7 @@ const passwordMsg = document.getElementById('password-msg');
 passwordForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    await withBusy(passwordForm.querySelector('button'), 'Changing...', () =>
+    await withBusy(passwordForm.querySelector('.btn'), 'Changing...', () =>
       api('/auth/password', { method: 'PATCH', body: formData(passwordForm) })
     );
     passwordForm.reset();

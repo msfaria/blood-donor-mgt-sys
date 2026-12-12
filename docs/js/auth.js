@@ -9,6 +9,8 @@ function goHome(user) {
   location.href = user.role === 'admin' ? 'admin.html' : 'search.html';
 }
 
+initPasswordToggles();
+
 initTabs((name) => {
   loginForm.classList.toggle('hidden', name !== 'login');
   registerForm.classList.toggle('hidden', name !== 'register');
@@ -18,7 +20,7 @@ initTabs((name) => {
 async function submit(form, path, busyLabel) {
   hideMsg(msg);
   try {
-    const { token, user } = await withBusy(form.querySelector('button'), busyLabel, () =>
+    const { token, user } = await withBusy(form.querySelector('.btn'), busyLabel, () =>
       api(path, { method: 'POST', body: formData(form) })
     );
     session.save(token, user);

@@ -31,8 +31,14 @@ async function loadStats() {
       <tr>
         <td>${bloodBadge(g.group)}</td>
         <td style="vertical-align:middle">
-          <div class="bar-track" title="${g.group}: ${g.total} donors, ${g.available} available">
-            ${g.total ? `<div class="bar" style="width:${(g.total / max) * 100}%"></div>` : ''}
+          <div class="bar-track" title="${g.group}: ${g.total} donors, ${g.available} available" aria-hidden="true">
+            ${
+              g.total
+                ? `<div class="bar" style="width:${(g.total / max) * 100}%">
+                     <div class="bar-available" style="width:${(g.available / g.total) * 100}%"></div>
+                   </div>`
+                : ''
+            }
           </div>
         </td>
         <td>${g.total}</td>
