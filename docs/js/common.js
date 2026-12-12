@@ -240,11 +240,18 @@ function neededByCell(date, status) {
 }
 
 function showMsg(el, text, type = 'error') {
+  clearTimeout(el.hideTimer); // a new message replaces any pending auto-hide
   el.className = `msg msg-${type}`;
   // Screen readers announce errors right away, other messages politely
   el.setAttribute('role', type === 'error' ? 'alert' : 'status');
   el.textContent = text;
   el.classList.remove('hidden');
+  // Success messages ("Account saved") go away after 4 seconds, or as soon as the user edits the
+  // form again, so they don't sit there looking current. Errors stay until dealt with.
+  if (type === 'success') {
+    el.hideTimer = setTimeout(() => hideMsg(el), 4000);
+    el.closest('.card')?.querySelector('form')?.addEventListener('input', () => hideMsg(el), { once: true });
+  }
 }
 
 // Wire up the page's .tab buttons: marks the chosen tab active + aria-selected,

@@ -20,6 +20,24 @@ async function loadRequested() {
 }
 const requestedReady = loadRequested(); // started once, in parallel with the first search
 
+// New users land here after registering; invite them to become donors if they aren't yet.
+// Hidden for good once they close it (remembered in this browser).
+const INVITE_KEY = 'hideBecomeDonor';
+async function inviteToDonate() {
+  if (localStorage.getItem(INVITE_KEY)) return;
+  try {
+    const me = await api('/donors/me'); // null when there's no donor profile
+    if (!me) document.getElementById('become-donor').classList.remove('hidden');
+  } catch {
+    // Only an invitation: say nothing if it can't be checked
+  }
+}
+document.getElementById('become-donor-close').addEventListener('click', () => {
+  localStorage.setItem(INVITE_KEY, '1');
+  document.getElementById('become-donor').classList.add('hidden');
+});
+inviteToDonate();
+
 fillSelect(document.getElementById('f-group'), BLOOD_GROUPS, 'Any blood group');
 fillSelect(document.getElementById('f-district'), DISTRICTS, 'Any district');
 document.getElementById('neededBy').min = localToday(); // local date, so "yesterday" can't be picked before 6 AM

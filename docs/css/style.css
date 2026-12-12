@@ -546,6 +546,34 @@ td.empty.loading {
   text-align: center;
 }
 
+/* Dismissible invitation box (e.g. "Become a donor" on Find Donors) */
+.invite {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.invite a {
+  font-weight: 700;
+}
+
+.invite-close {
+  flex-shrink: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 6px;
+  font-size: 20px;
+  line-height: 1.2;
+  color: inherit;
+  cursor: pointer;
+}
+
+.invite-close:hover {
+  background: rgba(36, 73, 111, 0.1);
+}
+
 /* Follow-up button under an empty-state message */
 .empty-actions {
   margin-top: 10px;

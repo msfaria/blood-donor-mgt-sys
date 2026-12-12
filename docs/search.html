@@ -15,6 +15,12 @@
       <span class="muted small">Phone numbers are shown in full after a donor accepts your request.</span>
     </div>
 
+    <!-- Shown by search.js to users who have no donor profile yet -->
+    <div id="become-donor" class="msg msg-info invite hidden" role="status">
+      <span>You are not registered as a donor yet. <a href="profile.html">Become a donor</a> so people who need blood can find you.</span>
+      <button type="button" class="invite-close" id="become-donor-close" aria-label="Hide this message">×</button>
+    </div>
+
     <form id="filters" class="card">
       <div class="row">
         <div class="field">
