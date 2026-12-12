@@ -1,5 +1,5 @@
 // Requests page: received (donor side) and sent (requester side)
-requireLogin();
+requireLogin({ navCount: false }); // loadReceived() updates the nav count from its own list
 
 const receivedBody = document.getElementById('received');
 const sentBody = document.getElementById('sent');
@@ -35,6 +35,7 @@ function person(name, phone) {
 async function loadReceived() {
   try {
     const list = byUrgency(await api('/requests/received'));
+    refreshNavBadge(list); // runs on page load and again after every Accept / Decline
     receivedBody.innerHTML = list.length
       ? list
           .map(

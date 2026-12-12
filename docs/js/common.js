@@ -72,7 +72,8 @@ function showWakeBanner(show) {
 }
 
 // ---------- Page setup ----------
-function requireLogin({ admin = false } = {}) {
+// navCount: false skips fetching the pending count (the Requests page passes its own list instead)
+function requireLogin({ admin = false, navCount = true } = {}) {
   const user = session.user;
   if (!session.token || !user) {
     location.href = 'index.html';
@@ -83,7 +84,31 @@ function requireLogin({ admin = false } = {}) {
     throw new Error('Admins only');
   }
   renderNav(user);
+  if (navCount) refreshNavBadge();
   return user;
+}
+
+// Pending requests received as a donor, shown as a count on the Requests nav link.
+// Cached so renderNav() can redraw the nav without fetching again.
+let pendingReceived = 0;
+
+function showNavCount() {
+  const count = document.getElementById('nav-count');
+  if (!count) return;
+  count.textContent = pendingReceived || '';
+  count.title = `${pendingReceived} pending request${pendingReceived === 1 ? '' : 's'}`;
+  count.classList.toggle('hidden', !pendingReceived);
+}
+
+// Update the count: pass an already-loaded list of received requests, or omit it to fetch one
+async function refreshNavBadge(received) {
+  try {
+    const list = received || (await api('/requests/received'));
+    pendingReceived = list.filter((r) => r.status === 'Pending').length;
+    showNavCount();
+  } catch {
+    // Only a convenience: never show an error for it
+  }
 }
 
 function renderNav(user) {
@@ -99,13 +124,19 @@ function renderNav(user) {
     <div class="nav-inner">
       <a class="brand" href="search.html"><span class="drop"></span>Blood Donor</a>
       <nav class="nav-links">
-        ${links.map(([href, label]) => `<a href="${href}" class="${page === href ? 'active' : ''}">${label}</a>`).join('')}
+        ${links
+          .map(([href, label]) => {
+            const count = href === 'requests.html' ? ' <span id="nav-count" class="badge nav-count hidden"></span>' : '';
+            return `<a href="${href}" class="${page === href ? 'active' : ''}">${label}${count}</a>`;
+          })
+          .join('')}
       </nav>
       <div class="nav-user">
         <span>${esc(user.name)}${user.role === 'admin' ? ' (admin)' : ''}</span>
         <button class="btn btn-sm" onclick="logout()">Log out</button>
       </div>
     </div>`;
+  showNavCount();
 }
 
 // ---------- Small UI helpers ----------

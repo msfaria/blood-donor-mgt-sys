@@ -79,6 +79,7 @@ document.getElementById('donor-delete').addEventListener('click', async (e) => {
     donor = null;
     donorForm.reset();
     showDonor();
+    refreshNavBadge(); // requests sent to this donor were removed too
     toast('Donor profile deleted');
   } catch (err) {
     toast(err.message, true);
