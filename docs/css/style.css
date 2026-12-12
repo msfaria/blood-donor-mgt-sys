@@ -505,6 +505,16 @@ td.empty {
   padding: 26px;
 }
 
+/* Loading row: about as tall as a few real rows, so the page jumps less when data arrives */
+td.empty.loading {
+  padding: 64px 26px;
+  animation: loading-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes loading-pulse {
+  50% { opacity: 0.45; }
+}
+
 /* "Show more" under a paged table */
 .table-more {
   margin-top: 10px;
@@ -624,6 +634,14 @@ td.empty {
   to { opacity: 1; transform: none; }
 }
 
+.toast.leaving {
+  animation: toast-out 0.25s ease-in forwards;
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(8px); }
+}
+
 .toast.error {
   background: #8a1c1c;
 }
@@ -653,6 +671,24 @@ dialog {
 
 dialog::backdrop {
   background: rgba(20,25,35,0.50);
+}
+
+/* Opening: the dialog fades and grows in slightly, the backdrop fades in */
+dialog[open] {
+  animation: dialog-in 0.18s ease-out;
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-in 0.18s ease-out;
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
 }
 
 /* Authentication */

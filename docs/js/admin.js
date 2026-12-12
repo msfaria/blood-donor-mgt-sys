@@ -262,8 +262,9 @@ function reload(...loaders) {
   return Promise.all(loaders.map((load) => load())).catch((err) => {
     toast(err.message, true);
     // Don't leave tables stuck on "Loading..." if a call failed
-    document.querySelectorAll('td.empty').forEach((td) => {
-      if (td.textContent === 'Loading...') td.textContent = 'Could not load data. Try Refresh.';
+    document.querySelectorAll('td.empty.loading').forEach((td) => {
+      td.classList.remove('loading');
+      td.textContent = 'Could not load data. Try Refresh.';
     });
   });
 }

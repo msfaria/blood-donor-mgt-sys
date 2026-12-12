@@ -289,7 +289,12 @@ function toast(text, isError = false) {
   if (isError) el.setAttribute('role', 'alert'); // errors are announced immediately
   el.textContent = text;
   stack.appendChild(el);
-  setTimeout(() => el.remove(), 3000);
+  // Fade out, then remove (the fallback timer covers reduced motion, where the animation is skipped)
+  setTimeout(() => {
+    el.classList.add('leaving');
+    el.addEventListener('animationend', () => el.remove(), { once: true });
+    setTimeout(() => el.remove(), 400);
+  }, 3000);
 }
 
 // After a table is redrawn, the button that was clicked no longer exists, so keyboard focus

@@ -31,7 +31,7 @@ async function search() {
   const seq = ++searchSeq;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(formData(filters))) if (value) params.set(key, value);
-  results.innerHTML = '<tr><td colspan="7" class="empty">Searching...</td></tr>';
+  results.innerHTML = '<tr><td colspan="7" class="empty loading">Searching...</td></tr>';
   searchButton.disabled = true;
   searchButton.textContent = 'Searching...';
   try {
