@@ -181,9 +181,18 @@ function bloodBadge(group) {
   return `<span class="badge bg-badge">${esc(group)}</span>`;
 }
 
-// Donor availability badge (status comes from the API)
+// One clear name per donor status code. The server's own labels ("Unavailable" for resting,
+// "Not available" for switched off) are too alike to tell apart, so the page names them itself.
+const DONOR_STATUS_LABELS = {
+  available: 'Available',
+  resting: 'Resting',
+  off: 'Switched off',
+  blocked: 'Blocked',
+};
+
+// Donor availability badge (status code comes from the API)
 function donorBadge(status) {
-  let text = status.label;
+  let text = DONOR_STATUS_LABELS[status.code] || status.label;
   if (status.code === 'resting') text += ` until ${fmtDate(status.eligibleFrom)}`;
   return `<span class="badge st-${status.code}">${esc(text)}</span>`;
 }
