@@ -505,6 +505,12 @@ td.empty {
   padding: 26px;
 }
 
+/* "Show more" under a paged table */
+.table-more {
+  margin-top: 10px;
+  text-align: center;
+}
+
 /* Follow-up button under an empty-state message */
 .empty-actions {
   margin-top: 10px;

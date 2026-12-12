@@ -297,7 +297,8 @@ function toast(text, isError = false) {
 // same row (rows carry data-id), or else the table's container.
 function restoreFocus(container, rowId) {
   const active = document.activeElement;
-  if (active && active !== document.body && active.isConnected) return; // focus wasn't lost
+  // Focus wasn't lost: still on an element that exists and is visible (hidden ones have no offsetParent)
+  if (active && active !== document.body && active.isConnected && active.offsetParent !== null) return;
   const row = rowId && container.querySelector(`tr[data-id="${rowId}"]`);
   const target = row?.querySelector('button:not(:disabled)') || container;
   if (target === container && !container.hasAttribute('tabindex')) container.setAttribute('tabindex', '-1');

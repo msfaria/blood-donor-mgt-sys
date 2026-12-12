@@ -64,19 +64,35 @@ async function loadDonors() {
   renderDonors();
 }
 
-function renderDonors() {
+// Long lists (e.g. after a big CSV import) are drawn 100 rows at a time
+const PAGE_SIZE = 100;
+let donorLimit = PAGE_SIZE;
+
+function filteredDonors() {
   const text = document.getElementById('d-search').value.trim().toLowerCase();
   const group = document.getElementById('d-group').value;
   const status = document.getElementById('d-status').value;
-  const list = donors.filter(
+  return donors.filter(
     (d) =>
       (!group || d.bloodGroup === group) &&
       (!status || d.status.code === status) &&
       (!text || [d.name, d.phone, d.area, d.district].join(' ').toLowerCase().includes(text))
   );
-  document.getElementById('d-count').textContent = `Showing ${list.length} of ${donors.length} donors`;
-  document.getElementById('donor-table').innerHTML = list.length
-    ? list
+}
+
+function renderDonors() {
+  const list = filteredDonors();
+  const shown = list.slice(0, donorLimit);
+  const filtered = list.length !== donors.length;
+  document.getElementById('d-count').textContent =
+    `Showing ${shown.length} of ${list.length} ${filtered ? 'matching ' : ''}donors` +
+    (filtered ? ` (${donors.length} in total)` : '');
+  const more = document.getElementById('d-more');
+  more.textContent = `Show ${Math.min(PAGE_SIZE, list.length - shown.length)} more`;
+  more.classList.toggle('hidden', shown.length >= list.length);
+
+  document.getElementById('donor-table').innerHTML = shown.length
+    ? shown
         .map(
           (d) => `
       <tr data-id="${d._id}">
@@ -97,7 +113,20 @@ function renderDonors() {
     : '<tr><td colspan="8" class="empty">No donors found.</td></tr>';
 }
 
-['d-search', 'd-group', 'd-status'].forEach((id) => document.getElementById(id).addEventListener('input', renderDonors));
+// A new filter starts again from the first page. (Reloads after Block/Delete keep the current page.)
+function onDonorFilter() {
+  donorLimit = PAGE_SIZE;
+  renderDonors();
+}
+// Dropdowns apply at once; the search box waits until typing pauses instead of filtering on every key
+['d-group', 'd-status'].forEach((id) => document.getElementById(id).addEventListener('input', onDonorFilter));
+document.getElementById('d-search').addEventListener('input', debounce(onDonorFilter, 200));
+
+document.getElementById('d-more').addEventListener('click', () => {
+  donorLimit += PAGE_SIZE;
+  renderDonors();
+  restoreFocus(donorTableBox); // the button hides itself on the last page
+});
 
 async function toggleBlock(button, id, block) {
   try {
