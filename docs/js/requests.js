@@ -40,7 +40,7 @@ async function loadReceived() {
       ? list
           .map(
             (r) => `
-        <tr>
+        <tr data-id="${r._id}">
           ${commonCells(r)}
           <td data-label="Requester">${person(r.requesterName, r.requesterPhone)}</td>
           <td data-label="Status">${requestBadge(r.status)}</td>
@@ -72,7 +72,7 @@ async function loadSent() {
             if (r.status === 'Pending') action = `<button class="btn btn-sm btn-danger" onclick="removeRequest(this,'${r._id}','Cancel this request?')">Cancel</button>`;
             if (r.status === 'Declined') action = `<button class="btn btn-sm" onclick="removeRequest(this,'${r._id}','Remove this declined request?')">Remove</button>`;
             return `
-        <tr>
+        <tr data-id="${r._id}">
           ${commonCells(r)}
           <td data-label="Donor">${person(r.donorName, r.donorPhone)}</td>
           <td data-label="Status">${requestBadge(r.status)}</td>
@@ -91,10 +91,12 @@ const BUSY_LABELS = { Accepted: 'Accepting...', Declined: 'Declining...', Fulfil
 async function setStatus(button, id, status) {
   if (status === 'Fulfilled' && !confirm("Mark as fulfilled? The donor's last donation date will be set to today.")) return;
   try {
+    const box = button.closest('.table-wrap');
     await withBusy(button, BUSY_LABELS[status], () => api(`/requests/${id}/status`, { method: 'PATCH', body: { status } }));
     toast(`Request ${status.toLowerCase()}`);
-    loadReceived();
-    loadSent();
+    // Accept / Decline only change the Received list; Mark fulfilled only changes the Sent list
+    await (status === 'Fulfilled' ? loadSent() : loadReceived());
+    restoreFocus(box, id);
   } catch (err) {
     toast(err.message, true);
   }
@@ -103,9 +105,11 @@ async function setStatus(button, id, status) {
 async function removeRequest(button, id, question) {
   if (!confirm(question)) return;
   try {
+    const box = button.closest('.table-wrap');
     await withBusy(button, 'Removing...', () => api(`/requests/${id}`, { method: 'DELETE' }));
     toast('Request removed');
-    loadSent();
+    await loadSent();
+    restoreFocus(box);
   } catch (err) {
     toast(err.message, true);
   }

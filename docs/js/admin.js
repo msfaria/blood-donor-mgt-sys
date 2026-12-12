@@ -79,7 +79,7 @@ function renderDonors() {
     ? list
         .map(
           (d) => `
-      <tr>
+      <tr data-id="${d._id}">
         <td data-label="Name">${esc(d.name)}${d.email ? `<div class="muted small">${esc(d.email)}</div>` : ''}</td>
         <td data-label="Phone">${esc(d.phone)}</td>
         <td data-label="Blood">${bloodBadge(d.bloodGroup)}</td>
@@ -105,7 +105,8 @@ async function toggleBlock(button, id, block) {
       api(`/admin/donors/${id}/block`, { method: 'PATCH', body: { isBlocked: block } })
     );
     toast(res.message);
-    loadAll();
+    await reload(loadStats, loadDonors); // requests are unaffected
+    restoreFocus(donorTableBox, id); // onto the same row's new Unblock / Block button
   } catch (err) {
     toast(err.message, true);
   }
@@ -116,7 +117,8 @@ async function deleteDonor(button, id) {
   try {
     await withBusy(button, 'Deleting...', () => api(`/admin/donors/${id}`, { method: 'DELETE' }));
     toast('Donor deleted');
-    loadAll();
+    await loadAll(); // the donor's requests were deleted too
+    restoreFocus(donorTableBox);
   } catch (err) {
     toast(err.message, true);
   }
@@ -135,7 +137,7 @@ function renderRequests() {
     ? list
         .map(
           (r) => `
-      <tr>
+      <tr data-id="${r._id}">
         <td data-label="Requested">${fmtLocalDate(r.createdAt)}</td>
         <td data-label="Patient">${esc(r.patientName)}</td>
         <td data-label="Blood">${bloodBadge(r.bloodGroup)}</td>
@@ -159,7 +161,8 @@ async function deleteRequest(button, id) {
   try {
     await withBusy(button, 'Deleting...', () => api(`/admin/requests/${id}`, { method: 'DELETE' }));
     toast('Request deleted');
-    loadAll();
+    await reload(loadStats, loadRequests); // donors are unaffected
+    restoreFocus(requestTableBox);
   } catch (err) {
     toast(err.message, true);
   }
@@ -220,14 +223,24 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
   }
 });
 
-function loadAll() {
-  return Promise.all([loadStats(), loadDonors(), loadRequests()]).catch((err) => {
+// Containers that get keyboard focus back after their table is redrawn
+const donorTableBox = document.getElementById('donor-table').closest('.table-scroll');
+const requestTableBox = document.getElementById('request-table').closest('.table-scroll');
+
+// Reload only the given parts of the dashboard (each loader fetches and draws one part),
+// so an action doesn't refetch everything
+function reload(...loaders) {
+  return Promise.all(loaders.map((load) => load())).catch((err) => {
     toast(err.message, true);
     // Don't leave tables stuck on "Loading..." if a call failed
     document.querySelectorAll('td.empty').forEach((td) => {
       if (td.textContent === 'Loading...') td.textContent = 'Could not load data. Try Refresh.';
     });
   });
+}
+
+function loadAll() {
+  return reload(loadStats, loadDonors, loadRequests);
 }
 
 loadAll();

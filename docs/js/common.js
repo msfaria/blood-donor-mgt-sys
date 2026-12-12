@@ -292,6 +292,18 @@ function toast(text, isError = false) {
   setTimeout(() => el.remove(), 3000);
 }
 
+// After a table is redrawn, the button that was clicked no longer exists, so keyboard focus
+// falls back to the top of the page. Put it back near where it was: the first button in the
+// same row (rows carry data-id), or else the table's container.
+function restoreFocus(container, rowId) {
+  const active = document.activeElement;
+  if (active && active !== document.body && active.isConnected) return; // focus wasn't lost
+  const row = rowId && container.querySelector(`tr[data-id="${rowId}"]`);
+  const target = row?.querySelector('button:not(:disabled)') || container;
+  if (target === container && !container.hasAttribute('tabindex')) container.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+}
+
 // Run fn only after calls have stopped for `ms` milliseconds (e.g. while the user is typing)
 function debounce(fn, ms) {
   let timer;
