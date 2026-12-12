@@ -173,11 +173,7 @@ a:hover {
   padding: 22px;
   margin-bottom: 22px;
   box-shadow: var(--shadow);
-  transition: box-shadow 0.2s;
-}
-
-.card:hover {
-  box-shadow: 0 7px 24px rgba(31,41,55,0.08);
+  /* No hover effect: cards aren't clickable, so reacting to the mouse suggested they were */
 }
 
 .grid-2 {
@@ -622,10 +618,6 @@ td.empty {
   to { opacity: 1; transform: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .toast { animation: none; }
-}
-
 .toast.error {
   background: #8a1c1c;
 }
@@ -694,12 +686,7 @@ dialog::backdrop {
   border-radius: var(--radius);
   padding: 20px;
   box-shadow: var(--shadow);
-  transition: 0.2s;
-}
-
-.stat:hover {
-  transform: translateY(-3px);
-  border-color: #efc5ca;
+  /* No hover lift: stat cards aren't clickable */
 }
 
 .stat .label {
@@ -999,5 +986,31 @@ input[type="checkbox"]:focus-visible {
 
   .row > .field {
     min-width: 100%;
+  }
+}
+
+/* Reduced motion (an operating-system setting): no movement, no animated transitions, no smooth scrolling.
+   The busy-button spinner keeps turning, slowly, because it is the only sign that something is happening. */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .btn:hover {
+    transform: none;
+  }
+
+  .btn.is-busy::after {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
   }
 }
